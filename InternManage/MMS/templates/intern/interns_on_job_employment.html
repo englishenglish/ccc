@@ -1,0 +1,224 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}
+    实习生在职页面
+{% endblock %}
+
+{% block style %}
+    <link rel="stylesheet" href="{% static 'wms/bootstrap5/css/list_intern4.css' %}">
+{% endblock %}
+
+
+{% block content %}
+
+    <div class="container con1 align-items-center justify-content-between mt-4">
+        <div class="statistics" style="display: flex;justify-content: flex-start;text-align: right">
+                        <p style="color: red;font-size: 18px;">&emsp;当前实习生在职人数：<span>{{on_job_count}}</span></p>
+        </div>
+        <div class="d-flex">
+            <div class="input-group d-flex  justify-content-between mb-3" style="display: inline-block;">
+                <form action="" method="get">
+                    <div class="form-group-row">
+
+                        <div class="form-group">
+                            <label for="groups" class="form-label">所属组别:</label>
+                            <select id="group" name="group" class="form-select">
+                                <option value="">所有组别</option>
+                                {% for group in groups %}
+                                    <option value="{{ group.id }}"
+                                            {% if group_query == group.id|stringformat:"s" %}selected{% endif %}>
+                                        {{ group.group_title }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="form-group">
+
+                        </div>
+
+                        <div class="form-group">
+                            <label for="module" class="form-label">&emsp;&emsp;</label>
+                            <input type="text" class="form-control" placeholder="姓名搜索" aria-label="Search"
+                                   name="name"
+                                   id="name"
+                                   value="{{ name_query }}">
+
+                        </div>
+                        <input class="btn btn-outline-secondary" type="submit" value="搜索">
+                        <a class="btn btn-outline-secondary" style="background-color:green; width:3.8vw" href="{%url 'MMS:download_intern_data_on_job'%}">导出</a>
+                    </div>
+                    
+                </form>
+            </div>
+
+            {#            <div class="btn-group d-flex flex-column mb-2" role="group" aria-label="Basic example">#}
+            {#                <form action="{% url 'MMS:upload_interns' %}" method="post" id="upload-form"#}
+            {#                      enctype="multipart/form-data">#}
+            {#                    {% csrf_token %}#}
+            {#                    <input type="file" id="input-file-intern" name="file_intern">#}
+            {#                    <div class=" align-items-center mt-1">#}
+            {#                        <button type="reset mb-1">移除</button>#}
+            {#                        <button type="submit mb-1">上传</button>#}
+            {#                    </div>#}
+            {#                </form>#}
+            {#<a href="{% url 'MMS:download_template' %}">下载模版</a>#}
+            {#            </div>#}
+
+        </div>
+
+        <div class="scrollable-table-container">
+            <table class="table">
+                <thead class="table-pr2">
+                <tr>
+                    <th scope="col" style="width: 8vw;">来源</th>
+                    <th scope="col" style="width: 8vw;">组别</th>
+                    <th scope="col" style="width: 12vw;">模块</th>
+                    <th scope="col" style="width: 5vw;">导师</th>
+                    <th scope="col" style="width: 5vw;">学生姓名</th>
+                    <th scope="col" style="width: 5vw;">系统</th>
+                    <th scope="col" style="width: 5vw;">办公地区</th>
+                    <th scope="col" style="width: 12vw;">学校</th>
+                    <th scope="col" style="width: 12vw;">专业</th>
+                    <th scope="col" style="width: 4vw;">学历</th> 
+                    <th scope="col" style="width: 8vw;">毕业时间</th> 
+                    <th scope="col" style="width: 8vw;">户籍地</th>
+                    <th scope="col" style="width: 8vw;">手机号</th>
+                    <th scope="col" style="width: 12vw;">邮箱</th>
+                    <th scope="col" style="width: 8vw;">入职时间</th>
+                    <th scope="col" style="width: 8vw;">离职时间</th>
+                    <th scope="col" style="width: 8vw;">一周出勤天数</th>
+                    <th scope="col" style="width: 8vw;">工号</th>
+                    <th scope="col" style="width: 8vw;">是否住宿</th>
+                    <th scope="col" style="width: 5vw;">简历</th>
+                    <th scope="col" style="width: 8vw;">状态</th>
+                    <th scope="col" style="width: 5vw;">操作</th>
+                </tr>
+                </thead>
+                <tbody class="td2">
+                {% for intern in interns %}
+                    <tr>
+                        <td>{{ intern.get_source_display }}</td>
+                        <td>
+                            {% if intern.stu_group == None %}
+                                无
+                            {% else %}
+                                {{ intern.stu_group }}
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if intern.station == None %}
+                                无
+                            {% else %}
+                                {{ intern.station }}
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if intern.mentor == None %}
+                                无
+                            {% else %}
+                                {{ intern.mentor.username }}
+                            {% endif %}
+                        </td>
+                        <td>{{ intern.name }}</td>
+                        <td>
+                            {% if intern.get_system_display == None %}
+                                无
+                            {% else %}
+                                {{ intern.get_system_display }}
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if intern.stu_area == None %}
+                                无
+                            {% else %}
+                                {{ intern.stu_area }}
+                            {% endif %}
+                        </td>
+                        <td>{{ intern.school }}</td>
+                        <td>{{ intern.major }}</td>
+                        <td>{{ intern.get_edu_bg_display }}</td>
+                        <td>{{ intern.graduation_time }}</td>
+                        <td>{{ intern.stu_home }}</td>
+                        <td>{{ intern.phone_number }}</td>
+                        <td>{{ intern.email }}</td>
+                        <td>{{ intern.enter_time }}</td>
+                        <td>{{ intern.exit_time }}</td>
+                        <td>{{ intern.attendance_days }}</td>
+                        <td>
+                            {% if intern.number == None %}
+                                无
+                            {% else %}
+                                {{ intern.number }}
+                            {% endif %}
+                        </td>
+                        <td>{{intern.get_is_accommodation_display}}</td>
+                        <td>
+                            {% if intern.link %}
+                                <a href="{{ intern.get_download_url }}">查看简历</a>
+                            {% else %}
+                                <a href="">无简历</a>
+                            {% endif %}
+                        </td>
+                        <td>
+                           {{intern.get_status_display}}
+                        </td>
+
+                        <td>
+                            <button class="btn btn-warning btn-sm"><a
+                                    href="{% url 'MMS:interns_on_job_edit' intern.id %}?page={{ request.GET.page }}">查看</a>
+                            </button>
+                        </td>
+               
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+            </div>
+        <nav>
+            <ul class="pagination">
+                {% if interns.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link"
+                           href="?page=1&name={{ name_query }}&group={{ group_query }}"
+                           aria-label="First">
+                            <span aria-hidden="true">&laquo;&laquo;</span>
+                        </a>
+                    </li>
+                    <li class="page-item">
+                        <a class="page-link"
+                           href="?page={{ interns.previous_page_number }}&name={{ name_query }}&group={{ group_query }}"
+                           aria-label="Previous">
+                            <span aria-hidden="true">&laquo;</span>
+                        </a>
+                    </li>
+                {% endif %}
+                {% for num in interns.paginator.page_range %}
+                    {% if interns.number == num %}
+                        <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+                    {% elif num > interns.number|add:-3 and num < interns.number|add:3 %}
+                        <li class="page-item"><a class="page-link"
+                                                 href="?page={{ num }}&name={{ name_query }}&group={{ group_query }}">{{ num }}</a>
+                        </li>
+                    {% endif %}
+                {% endfor %}
+                {% if interns.has_next %}
+                    <li class="page-item">
+                        <a class="page-link"
+                           href="?page={{ interns.next_page_number }}&name={{ name_query }}&group={{ group_query }}"
+                           aria-label="Next">
+                            <span aria-hidden="true">&raquo;</span>
+                        </a>
+                    </li>
+                    <li class="page-item">
+                        <a class="page-link"
+                           href="?page={{ interns.paginator.num_pages }}&name={{ name_query }}&group={{ group_query }}"
+                           aria-label="Last">
+                            <span aria-hidden="true">&raquo;&raquo;</span>
+                        </a>
+                    </li>
+                {% endif %}
+            </ul>
+        </nav>
+    </div>
+{% endblock %}

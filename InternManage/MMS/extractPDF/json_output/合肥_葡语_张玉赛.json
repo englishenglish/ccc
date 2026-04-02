@@ -1,0 +1,39 @@
+{
+    "contact_token": {
+        "name": "张",
+        "gender": "",
+        "id_card": "",
+        "birthday": "2004.08.28",
+        "experience": "",
+        "current_place": "籍贯湖北省襄阳市",
+        "native_place": "湖北省襄阳市",
+        "phone_number": "19571292676",
+        "QQ": "",
+        "email": "zhangyusai0408@foxmail.com",
+        "home_phone_number": ""
+    },
+    "education_token": [
+        {
+            "info": [
+                "大连外国语大学",
+                "葡萄牙语（本科）",
+                "2022.9-至今"
+            ],
+            "description": [
+            ],
+            "start_year": "2022",
+            "start_month": "9",
+            "end_year": "2026",
+            "end_month": "03",
+            "still_active": true,
+            "school": "大连外国语大学",
+            "degree": "本科",
+            "major": "",
+            "department": "",
+            "GPA": "",
+            "courses": [
+
+            ]
+        }
+    ]
+}

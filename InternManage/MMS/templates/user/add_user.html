@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+
+{% block title %}
+    {% if form.instance.pk %}
+        编辑导师页面
+    {% else %}
+        添加导师页面
+    {% endif %}
+{% endblock %}
+
+{% block content %}
+    <div class="container mt-5">
+        <h1>{% if form.instance.pk %}编辑导师{% else %}添加新导师{% endif %}</h1>
+        <form action="" method="post">
+            {% csrf_token %}
+            <div class="mb-3">
+                <label for="username" class="form-label">用户名:</label>
+                {{ form.username }}
+            </div>
+            <div class="mb-3">
+                <label for="username_number" class="form-label">账号:</label>
+                {{ form.username_number }}
+            </div>
+            <div class="mb-3">
+                <label for="password" class="form-label">密码:</label>
+                {% if form.instance.pk %}
+                    <input type="password" name="password" class="form-control" value="{{ origin_password }}">
+                {% else %}
+                    {{ form.password }}
+                {% endif %}
+            </div>
+            <div class="mb-3">
+                <label for="email_notice" class="form-label">邮件通知人:</label>
+                      {{ form.email_notice }}
+            </div>
+
+            <div class="mb-3">
+                <label class="form-check-label" for="is_superuser">激活:</label>
+                {#                {% if form.instance.pk %}#}
+                {#                    {{ user.is_active }}#}
+                {#                {% else %}#}
+                {{ form.is_active }}
+            </div>
+            <div class="mb-3">
+{#                                <label >地区:</label>#}
+{#                                {% for item in  form.aras_choices %}#}
+{#                                    {{ item }}#}
+{#                                {% endfor %}#}
+                <label for="aras_choices" class="form-label">地区:</label>
+
+                {% for value, label in form.aras_choices.field.choices %}
+                    <label class="checkbox-inline">
+                        {% if form.instance.pk %}
+                            <input type="checkbox" name="{{ form.aras_choices.name }}" value="{{ value }}"
+                                    {% if value in area_values %} checked{% endif %}>
+                            {{ label }}
+                        {% else %}
+                            <input type="checkbox" name="{{ form.aras_choices.name }}" value="{{ value }}">
+                            {{ label }}
+                        {% endif %}
+                    </label>
+                {% endfor %}
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label" for="groups_choices">组别:</label>
+                {#                {% for item in  form.groups_choices %}#}
+                {#                    {{ item }}#}
+                {#                {% endfor %}#}
+                {% for value, label in form.groups_choices.field.choices %}
+                    {% if form.instance.pk %}
+                        <label class="checkbox-inline">
+                            <input type="checkbox" name="{{ form.groups_choices.name }}" value="{{ value }}"
+                                    {% if value in group_values %} checked{% endif %}>
+                            {{ label }}
+                        </label>
+                    {% else %}
+                        <label class="checkbox-inline">
+                            <input type="checkbox" name="{{ form.groups_choices.name }}" value="{{ value }}">
+                            {{ label }}
+                        </label>
+                    {% endif %}
+                {% endfor %}
+
+            </div>
+            {% if form.instance.pk %}
+                <input type="submit" value="保存用户" class="btn btn-primary">
+            {% else %}
+                <input type="submit" value="添加用户" class="btn btn-primary">
+            {% endif %}
+        </form>
+    </div>
+{% endblock %}

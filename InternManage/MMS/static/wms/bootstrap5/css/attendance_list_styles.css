@@ -1,0 +1,75 @@
+        /* 全局样式 */
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #f8f9fa;
+        }
+
+        .export-btn:hover {
+            background-color: #d32f2f;  /* 鼠标悬停时的背景色 */
+        }
+
+        /* 标题样式 */
+        .statistics p {
+            color: #001866;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        /* 表格样式 */
+        .scrollable-table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background-color: #f2f2f2;
+        }
+
+        tbody tr:hover {
+            background-color: #f5f5f5;
+        }
+
+        /* 提交按钮样式 */
+        #attendce_submit {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        #attendce_submit:hover {
+            background-color: #0056b3;
+        }
+
+        /*返回按钮样式*/
+        .return-btn {
+            background-color: #00ff62; /* 背景 */
+            color: white; /* 白色文字 */
+            border: none; /* 去掉边框 */
+            padding: 8px 16px; /* 内边距 */
+            border-radius: 4px; /* 圆角 */
+            text-decoration: none; /* 去掉下划线 */
+            width: 100px;
+            text-align: center;
+            display: inline-block;
+            font-size: 16px;
+            margin: 4px 2px;
+            cursor: pointer;
+        }
+        .return-btn:hover {
+            background-color: #00b35f; /* 鼠标悬停时的背景色 */
+        }

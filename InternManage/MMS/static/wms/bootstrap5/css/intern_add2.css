@@ -1,0 +1,137 @@
+/* =======================================================
+   intern_add.css (已重构：移除破坏性 vw 约束，适配响应式网格)
+   ======================================================= */
+
+/* 去除a标签自带的属性，每个css文件都要写 */
+a {
+    text-decoration: none; /* 去除下划线 */
+    color: inherit; /* 继承父元素的颜色 */
+}
+
+/* 基础容器修正（交由 html 内的 .con2 控制主要宽度，这里仅做兜底） */
+.con2 {
+    background-color: #ffffff;
+    padding: 20px;
+    margin: auto;
+    max-width: 1000px;
+}
+
+/* 修复 .mb-3 导致的不换行和过度边距问题 */
+.mb-3 {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 20px; /* 移除了可怕的 20% margin */
+    /* white-space: nowrap;  <-- 已删除，这是撑爆容器的罪魁祸首之一 */
+    flex-wrap: wrap; /* 允许内容换行 */
+}
+
+/* 标签样式清理（移除死板的 vh/vw 宽度限制） */
+.form-label, .form-label1 {
+    color: #333;
+    text-align: left;
+    padding: 2px 0;
+    font-weight: 500;
+}
+
+/* 必填项红星提示 */
+.form-label:before {
+    content: '* ';
+    color: #EF4444; /* 使用更柔和的现代红 */
+}
+.form-label1::before {
+    content: '* ';
+    color: transparent; /* 占位对齐使用 */
+}
+
+/* .sta 状态辅助类清理 */
+.sta {
+    margin-left: 8px; /* 替换 position:relative 和 left:vw */
+}
+
+/* * 核心修复：清理输入框的强制宽度
+ * 将尺寸控制权交还给 HTML 中的 CSS Grid 网格系统
+ */
+.input-field {
+    padding: 8px 12px;
+    border: 1px solid #ccc;
+    cursor: pointer;
+    text-align: left; /* 改回左对齐，更符合现代视觉习惯 */
+    border-radius: 4px;
+}
+
+.text-more {
+    border: 1px solid #ccc;
+    border-radius: 4px;
+}
+
+/* 彻底修复 textarea (ivu-input) 撑爆页面的问题 */
+.ivu-input {
+    padding: 8px 12px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    cursor: text;
+    transition: border .2s ease-in-out, box-shadow .2s ease-in-out;
+    /* 已彻底删除 width: 24.21vw, height, position: relative, right 等属性 */
+}
+
+.ivu-input:focus {
+    border-color: #4F46E5;
+    box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.2);
+    outline: none;
+}
+
+/* 复选框修正为标准像素大小 */
+.checkbox {
+    width: 16px;
+    height: 16px;
+    cursor: pointer;
+}
+
+/* 按钮基础样式 (与 html 内的 .btn-submit 形成互补) */
+.btn.submit {
+    background-color: #007bff;
+    border: none;
+    border-radius: 5px;
+    color: #ffffff;
+    padding: 8px 16px;
+    transition: background-color 0.2s;
+}
+
+.btn.submit:hover {
+    background-color: #0056b3;
+}
+
+.btn:disabled {
+    background-color: #94A3B8;
+    cursor: not-allowed;
+    color: #ffffff;
+}
+
+/* 块级展示区域样式调整，移除 vw 字号 */
+.section {
+    margin-bottom: 24px;
+}
+
+.section h2 {
+    border-bottom: 1px solid #ccc;
+    padding-bottom: 8px;
+    margin-bottom: 16px;
+    font-size: 16px; /* 将 0.96vw 改为标准像素字号 */
+    font-weight: 600;
+}
+
+.section div {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 12px;
+}
+
+.section div label {
+    width: 30%;
+    color: #333;
+}
+
+.section div span {
+    width: 65%;
+}

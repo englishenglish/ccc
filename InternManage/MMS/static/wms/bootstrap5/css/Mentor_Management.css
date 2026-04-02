@@ -1,0 +1,76 @@
+a{
+    text-decoration: none; /* 去除下划线 */
+    color:inherit;
+}
+/* 导航栏格式设置 */
+.navbar {
+    background-color: #3b73af;
+    text-align: right;
+    }
+/* 导航栏下拉菜单 */
+.custom-dropdown-menu .dropdown-menu{
+    background-color: #3b73af;
+    align-items: center; /* 水平居中 */
+}
+.custom-dropdown-menu {
+    background-color: #3b73af; /* 背景颜色 */
+    color: #fdfaf9; /* 字体颜色 */
+}
+.custom-dropdown-menu .dropdown-item {
+    display: flex;
+    align-items: center; /* 垂直居中 */
+    justify-content: center; /* 水平居中 */
+    text-align: center; /* 确保文字本身居中 */
+    color: #fcf9f8; /* 下拉菜单项的字体颜色 */
+  }
+
+.custom-dropdown-menu .dropdown-item:hover {
+    background-color: #628fbf; /* 鼠标悬停时的背景颜色 */
+    color: #fdfbfb;  /* 鼠标悬停时的字体颜色 */
+}
+/* 自定义用户名样式 */
+.custom-dropdown-menu .dropdown-toggle span {
+    color: #fdfbfb; /* 设置用户名的颜色 */
+}
+
+/* 状态下拉菜单 */
+.dropdown-status  .dropdown-item{
+    text-align: center; /* 确保文字本身居中 */
+}
+.dropdown-status .dropdown-item:hover {
+    background-color: #9c9ea0; /* 鼠标悬停时的背景颜色 */
+    color: #fdfbfb;  /* 鼠标悬停时的字体颜色 */
+}
+/* 创建账号 */
+.btn-create {
+    background-color: #3b73af; /* 默认背景颜色 */
+    color: #fdfbfb; /* 默认文字颜色 */
+    width: 120px; /* 设置按钮的宽度 */
+    height: 40px; /* 设置按钮的高度 */
+    border-radius: 0.25rem; /* 设置圆角半径为5像素 */
+}
+.btn-danger {
+    width: 120px; /* 设置按钮的宽度 */
+    height: 40px; /* 设置按钮的高度 */
+    border-radius: 0.25rem; /* 设置圆角半径为5像素 */
+}
+.btn-create:hover {
+    background-color: #2b517a; /* 鼠标悬停时的背景颜色 */
+    color: #fdfbfb; /* 鼠标悬停时的文字颜色 */
+}
+
+/* body { padding: 20px; } */
+table {
+    margin-top: 20px;
+    width: 100%; /* 表格宽度占据其父容器的100% */
+    /* height: 200px; 表格高度设置为200像素 */
+ }
+.table-pr{
+    background-color: #f8f8f9; /* 设置表头背景颜色 */
+}
+td {
+    font-size: 14px; /* 设置表格内容字体大小/ */
+    /* font-family: 'Verdana', sans-serif; */
+    vertical-align: middle; /* 垂直居中对齐 */
+}
+.btn-group { margin-bottom: 20px; }

@@ -1,0 +1,281 @@
+{% extends "base.html" %}
+{% load static %}
+
+
+
+{% block title %}
+    需求表列表页面
+{% endblock %}
+
+{% block style %}
+    <link rel="stylesheet" href="{% static 'wms/bootstrap5/css/requirement_list.css' %}">
+{% endblock %}
+
+
+{% block content %}
+<div class="d-flex justify-content-between">
+{% if user.is_superuser %}
+    <a class="btn btn-outline-secondary" style="background-color:#f44336; width:3.8vw" href="{% url 'MMS:download_requirement_data' %}">导出</a>
+    {%else%}
+    <a class="" style="" href=""></a>
+{%endif%}
+    <a class="btn btn-outline-secondary" style="background-color:#00AC6A; width:7.6vw" href="{% url 'MMS:requirement_all_refresh' %}">一键刷新</a>
+</div>
+    <div class="statistics" style="display: flex;justify-content: flex-start;text-align: right">
+        <p style="color: #003366;">&emsp;{{current_month_year}}总需求：<span>{{ sum_current_month_demand }}</span></p>
+        <p style="color: #003366;">&emsp;{{current_month_year}}总缺口：<span>{{ sum_gap_total }}&emsp;&emsp;</span></p>
+        <p style="color: #FFA500;">&emsp;{{ next_month_year }}总需求：<span>{{ sum_next_month_demand }}&emsp;</span></p>
+        <p style="color: #FFA500;">&emsp;{{ next_month_year }}总缺口：<span>{{ sum_gap_next_month_total }}&emsp;&emsp;</span></p>
+        <p style="color: #800080;">&emsp;{{ next_next_month_year }}总需求：<span>{{ sum_next_next_month_demand }}&emsp;</span></p>
+        <p style="color: #800080;">&emsp;{{ next_next_month_year }}总缺口：<span>{{ sum_gap_next_next_month_total }}&emsp;&emsp;</span></p>
+    </div>
+    <div class="d-flex">
+
+        <div class="input-group d-flex  justify-content-between mb-3">
+            <form action="" method="get">
+                <div class="form-group-row">
+                    <div class=" align-items-center">
+                        <button type="button" class="btn btn-create" data-bs-toggle="modal"
+                                data-bs-target="#myModal">
+                            <a href="{% url 'MMS:requirement_add' %}">添加需求</a>
+                        </button>
+                    </div>
+                    {% if user.is_superuser %}
+                        <div class="form-group">
+                            <label for="groups" class="form-label">所属组别:</label>
+                            <select id="group" name="group" class="form-select">
+                                <option value="">所有组别</option>
+                                {% for group in groups %}
+                                    <option value="{{ group.id }}"
+                                            {% if group_query == group.id|stringformat:"s" %}selected{% endif %}>
+                                        {{ group.group_title }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="areas" class="form-label">所属地区:</label>
+                            <select id="areas" name="area" class="form-select">
+                                <option value="">所有地区</option>
+                                {% for area in areas %}
+                                    <option value="{{ area.id }}"
+                                            {% if area_query == area.id|stringformat:"s" %}selected{% endif %}>
+                                        {{ area.area_title }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="module" class="form-label">所属模块:</label>
+                            <input type="text" class="form-control" placeholder="模块搜索" aria-label="Search"
+                                   name="module"
+                                   id="module"
+                                   value="{{ module_query }}">
+                        </div>
+                        <div class="form-group">
+                            <label for="system" class="form-label">所属系统:</label>
+                            <select id="system" name="system" class="form-select">
+                                <option value="">所有系统</option>
+                                {% for system_choice in system_choices %}
+                                    <option value="{{ system_choice.0 }}"
+                                            {% if system_query == system_choice.0 %}selected{% endif %}>
+                                        {{ system_choice.1 }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="" class="form-label">需求标签:</label>
+                            <select id="subcategory" name="subcategory" class="form-select">
+                                <option value="">所有标签</option>
+                                {% for demand_tag in demand_tags %}
+                                    <option value="{{ demand_tag.0 }}"
+                                            {% if subcategory_query  == demand_tag.0 %}selected{% endif %}>
+                                        {{ demand_tag.1 }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="" class="form-label">状态:</label>
+                            <select id="refresh" name="refresh" class="form-select">
+                                <option value="">所有状态</option>
+                                {% for refresh_choice in refresh_choices %}
+                                    <option value="{{ refresh_choice.0 }}"
+                                            {% if refresh_query  == refresh_choice.0 %}selected{% endif %}>
+                                        {{ refresh_choice.1 }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="date" class="form-label">刷新时间</label>
+                            <input type="date" class="form-control" name="update_time" id="update_time"
+                                   value="{{ update_time_query }}">
+                        </div>
+                        <div class="form-group">
+                            <label for="module" class="form-label">&emsp;&emsp;</label>
+                            <input type="text" class="form-control" placeholder="姓名搜索" aria-label="Search"
+                                   name="name"
+                                   id="name" value="{{ name_query }}">
+                        </div>
+
+                        <input class="btn btn-outline-secondary" type="submit" value="搜索">
+
+                    {% endif %}
+                </div>
+            </form>
+
+        </div>
+
+    </div>
+    <!-- 搜索栏-->
+    <div class="scrollable-table-container">
+        <table class="table" id="someTable">
+            <thead class="table-pr3">
+            <tr>
+                <th scope="col" style="width: 4vw;">序号</th>
+                <th scope="col" style="width: 6vw;">组别</th>
+                <th scope="col" style="width: 6vw;">需求方</th>
+                <th scope="col" style="width: 13vw;">模块</th>
+                <th scope="col" style="width: 6vw;">布局城市</th>
+                <th scope="col" style="width: 6vw;">需求优先级</th>
+                <th scope="col" style="width: 4vw;">系统</th>
+                {#上述滑块 不能动width#}
+                <th scope="col" style="width: 6vw;">数据规划总量</th>
+                <th scope="col" style="width: 9vw;">人均产量/天</th>
+                <th scope="col" style="width: 9vw;">需求标签</th>
+                <th scope="col" style="width: 9vw;">需求人数{{ current_month_year }}</th>
+                <th scope="col" style="width: 9vw;">需求人数{{ next_month_year }}</th>
+                <th scope="col" style="width: 9vw;">需求人数{{ next_next_month_year }}</th>
+                <th scope="col" style="width: 5vw;">在职人数</th>
+                <th scope="col" style="width: 5vw;">待入职人数</th>
+                <th scope="col" style="width: 6vw;">即将离职人数</th>
+                <th scope="col" style="width: 6vw;">当月缺口</th>
+                <th scope="col" style="width: 6vw;">次月缺口</th>
+                <th scope="col" style="width: 6vw;">专业属性</th>
+                <th scope="col" style="width: 9vw;">专业属性补充</th>
+                <th scope="col" style="width: 5vw;">学历</th>
+                <th scope="col" style="width: 9vw;">岗位职责</th>
+                <th scope="col" style="width: 9vw;">岗位要求</th>
+                <th scope="col" style="width: 9vw;">福利待遇</th>
+                <th scope="col" style="width: 5vw;">状态</th>
+                <th scope="col" style="width: 12vw;">刷新时间</th>
+                <th scope="col" style="width: 9vw;">操作</th>
+            </tr>
+            </thead>
+            <tbody class="td3">
+            {% for requirement in requirement_list %}
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+                    <td>{{ requirement.group }}</td>
+                    <td>{{ requirement.mentor.username }}</td>
+                    <td>{{ requirement.station }}</td>
+                    <td>{{ requirement.area }}</td>
+                    <td>{{ requirement.get_demand_priority_display }}</td>
+                    <td>{{ requirement.get_system_display }}</td>
+                    <td>{{ requirement.total_task }}</td>
+                    <td title={{ requirement.per_production }}>{{ requirement.per_production }}</td>
+                    <td title={{ requirement.demand_tag }}> {{ requirement.demand_tag}}</td>
+                    <td>{{ requirement.current_month_demand }}</td>
+                    <td>{{ requirement.next_month_demand }}</td>
+                    <td>{{ requirement.next_next_month_demand }}</td>
+                    <td>{{ requirement.on_job_total }}</td>
+                    <td>{{ requirement.on_hired_total }}</td>
+                    <td>{{ requirement.resigned_total }}</td>
+                    <td>{{ requirement.gap_total }}</td>
+                    <td>{{ requirement.gap_next_month_total }}</td>
+                    <td>{{ requirement.get_expected_major_display }}</td>
+                    <td title={{requirement.major_add}}>{{ requirement.major_add }}</td>
+                    <td>{{ requirement.get_edu_bg_display }}</td>
+                    <td title={{requirement.job_responsibilities}}>{{ requirement.job_responsibilities }}</td>
+                    <td title={{requirement.job_requirements}}>{{ requirement.job_requirements}}</td>
+                    <td title={{requirement.salary}}>{{ requirement.salary}}</td>
+                    <td class="{% if requirement.get_isRefresh_display == '进行中' %}status-in-progress{% elif requirement.get_isRefresh_display == '已结束' %}status-completed{% elif requirement.get_isRefresh_display == '待生效' %}status-pending{% endif %}">{{ requirement.get_isRefresh_display }}</td>
+                    <td>{{ requirement.update_time }}</td>
+                    <td>
+                        <a href="{% url 'MMS:requirement_edit' requirement.id %}?page={{ request.GET.page }}"
+                           class="btn btn-primary btn-sm">编辑</a>
+                        <form method="post"
+                              action="{% url 'MMS:requirement_refresh' requirement.id %}?page={{ request.GET.page }}"
+                              style="display:inline;">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-danger btn-sm"
+                                    onclick="return confirm('确定要刷新这条需求表吗？');" style="background-color: green; border-color: green;">刷新
+                            </button>
+                        </form>
+                        {% if user.is_superuser %}
+                            <a href="{% url 'MMS:requirement_delete' requirement.id %}"
+                               class="btn btn-danger btn-sm"
+                               onclick="return confirm('确定要删除这个需求吗？');">删除</a>
+                        {% endif %}
+                    </td>
+                </tr>
+
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <nav>
+        <ul class="pagination">
+            {% if requirement_list.has_previous %}
+                <li class="page-item">
+                    <a class="page-link"
+                       href="?page=1&group={{ group_query }}&area={{ area_query }}&module={{ module_query }}&system={{ system_query }}&name={{ name_query }}&subcategory={{ subcategory_query }}&refresh={{ refresh_query }}&update_time={{ update_time_query }}"
+                       aria-label="First">
+                        <span aria-hidden="true">&laquo;&laquo;</span>
+                    </a>
+                </li>
+                <li class="page-item">
+                    <a class="page-link"
+                       href="?page={{ requirement_list.previous_page_number }}&group={{ group_query }}&area={{ area_query }}&module={{ module_query }}&system={{ system_query }}&name={{ name_query }}&subcategory={{ subcategory_query }}&refresh={{ refresh_query }}&update_time={{ update_time_query }}"
+                       aria-label="Previous">
+                        <span aria-hidden="true">&laquo;</span>
+                    </a>
+                </li>
+            {% endif %}
+            {% for num in requirement_list.paginator.page_range %}
+                {% if requirement_list.number == num %}
+                    <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+                {% elif num > requirement_list.number|add:-3 and num < requirement_list.number|add:3 %}
+                    <li class="page-item"><a class="page-link"
+                                             href="?page={{ num }}&group={{ group_query }}&area={{ area_query }}&module={{ module_query }}&system={{ system_query }}&name={{ name_query }}&subcategory={{ subcategory_query }}&refresh={{ refresh_query }}&update_time={{ update_time_query }}">{{ num }}</a>
+                    </li>
+                {% endif %}
+            {% endfor %}
+            {% if requirement_list.has_next %}
+                <li class="page-item">
+                    <a class="page-link"
+                       href="?page={{ requirement_list.next_page_number }}&group={{ group_query }}&area={{ area_query }}&module={{ module_query }}&system={{ system_query }}&name={{ name_query }}&subcategory={{ subcategory_query }}&refresh={{ refresh_query }}&update_time={{ update_time_query }}"
+                       aria-label="Next">
+                        <span aria-hidden="true">&raquo;</span>
+                    </a>
+                </li>
+                <li class="page-item">
+                    <a class="page-link"
+                       href="?page={{ requirement_list.paginator.num_pages }}&group={{ group_query }}&area={{ area_query }}&module={{ module_query }}&system={{ system_query }}&name={{ name_query }}&subcategory={{ subcategory_query }}&refresh={{ refresh_query }}&update_time={{ update_time_query }}"
+                       aria-label="Last">
+                        <span aria-hidden="true">&raquo;&raquo;</span>
+                    </a>
+                </li>
+            {% endif %}
+        </ul>
+    </nav>
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        var statusCell = document.getElementById('status-cell');
+        var statusText = statusCell.textContent.trim();
+    
+        if (statusText === "进行中") {
+            statusCell.style.color = 'green';
+            statusCell.style.fontWeight = 'bold'; // 绿色加粗
+        } else if (statusText === "已结束") {
+            statusCell.style.color = 'black';
+            statusCell.style.fontWeight = 'bold'; // 加粗
+        } else if (statusText === "待生效") {
+            statusCell.style.color = 'red';
+            statusCell.style.fontWeight = 'bold'; // 加粗
+        }
+    });
+    </script>
+{% endblock %}

@@ -1,0 +1,791 @@
+{% extends "base.html" %}
+{% load static %}
+
+
+{% block title %}
+    考勤列表页面
+{% endblock %}
+
+{% block style %}
+    <link rel="stylesheet" href="{% static 'wms/bootstrap5/css/attendance_list5.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between">
+{% if user.is_superuser %}
+    <a class="btn btn-outline-secondary" style="background-color:#f44336; width:3.8vw" href="{% url 'MMS:download_attendance_data' %}">导出</a>
+    {%else%}
+    <a class="" style="" href=""></a>
+{%endif%}
+</div>
+
+    
+    <div class="d-flex">
+
+        <div class="input-group d-flex  justify-content-between mb-3">
+            <form action="" method="get">
+                <div class="form-group-row">
+                    <div class=" align-items-center">
+                        <button type="button" class="btn btn-create" data-bs-toggle="modal"
+                                data-bs-target="#myModal" id="ajax-button">
+                            <a href="{% url 'MMS:add_intern_workrecord' %}">添加实习生考勤</a>
+                        </button>
+                    </div>
+                    {% if user.is_superuser %}
+                        <div class="form-group">
+                            <label for="groups" class="form-label">所属组别:</label>
+                            <select id="group" name="group" class="form-select">
+                                <option value="">所有组别</option>
+                                {% for group in groups %}
+                                    <option value="{{ group.id }}"
+                                            {% if group_query == group.id|stringformat:"s" %}selected{% endif %}>
+                                        {{ group.group_title }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="mentor" class="form-label">所属导师:</label>
+                            <select id="mentor" name="mentor" class="form-select">
+                                <option value="">所有导师</option>
+                                {% for mentor in mentors %}
+                                    <option value="{{ mentor.id }}"
+                                            {% if mentor_query == mentor.id|stringformat:"s" %}selected{% endif %}>
+                                        {{ mentor.username }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    
+                        <div class="form-group">
+                            <label for="status" class="form-label">状态:</label>
+                            <select id="status" name="status" class="form-select">
+                                <option value="">所有状态</option>
+                                {% for statu in status %}
+                                    <option value="{{ statu.0 }}"
+                                            {% if statu_query == statu.0 %}selected{% endif %}>
+                                        {{ statu.1 }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="date" class="form-label">考勤时间</label>
+                            <input type="month" class="form-control" name="attendence_time" id="attendence_time" value="{{attendence_time_query}}">
+                        </div>
+                        <div class="form-group">
+                            <label for="module" class="form-label">&emsp;&emsp;</label>
+                            <input type="text" class="form-control" placeholder="姓名搜索" aria-label="Search"
+                                   name="name"
+                                   id="name" value="{{ name_query }}">
+                        </div>
+
+                        <input class="btn btn-outline-secondary" type="submit" value="搜索">
+
+                    {% endif %}
+                </div>
+            </form>
+        </div>
+
+
+    </div>
+
+    <h1>{{ year }}年{{ month}}月</h1>
+    <div class="scrollable-table-container">
+        <table class="table" id="someTable">
+            <thead class="table-pr3">
+            <tr>
+                <th scope="col" style="width: 4vw;">序号</th>
+                <th scope="col" style="width: 6vw;">部门</th>
+                <th scope="col" style="width: 6vw;">导师</th>
+                <th scope="col" style="width: 6vw;">学生姓名</th>
+                <th scope="col" style="width: 4vw;">状态</th>
+                {#上述滑块 不能动width#}
+                {% for origin_day in origin_days %}
+                        <th scope="col" style="width: 10vw;" >{{ origin_day }}</th>
+                {% endfor %}
+            </tr>
+            </thead>
+            <tbody class="td3">
+                {% for intern in interns %}
+                    <tr>
+                    <td>{{ forloop.counter }}</td>
+                    <td>{{ intern.stu_group }}</td>
+                    <td>{{ intern.mentor.username }}</td>
+                    <td>{{ intern.name }}</td>
+                    <td>{{ intern.get_status_display }}</td>
+                     {% for day in days %}
+                        <td>
+                            <button class="showActionSheetButton btn btn-light">
+                            {% for record in intern.work_records.all %} 
+                                {% if record.year == year and record.month == month and record.day == day %}
+                                    <input type="hidden"  data-id="{{record.id}}" value="{{record.id}}">
+                                    {% comment %} <a href="{% url 'MMS:manage_work_records_edit' record.id %}" class="edit-link"  style="cursor: pointer;"> {% endcomment %} 
+                                    {% if record.leave_reason1_hours_worked %}
+                                            <span style="color: red; font-size: 14px;" >忘记打卡{{record.leave_reason1_hours_worked}}H;</span>
+                                            {% comment %} <div style="" class="origin_leave_reason1_hours_worked">{{record.leave_reason1_hours_worked}};</div> {% endcomment %}
+                                            <input type="hidden" id="leave_reason1_hours_worked_text" name="leave_reason1_hours_worked_text" placeholder="忘记打卡时长0-8H之间" value="{{record.leave_reason1_hours_worked}}" class = 'form-control'>
+                                    {%else %}
+                                        _;
+                                        <input type="hidden" id="leave_reason1_hours_worked_text" name="leave_reason1_hours_worked_text" placeholder="忘记打卡时长0-8H之间" value="0.0" class = 'form-control'>
+                                    {% endif %}
+                                    {% if record.leave_reason2_hours_worked %}
+                                           <span style="color: red; font-size: 14px;">加班{{record.leave_reason2_hours_worked}}H</span>
+                                           {% comment %} <div style="" class="origin_leave_reason2_hours_worked" >{{record.leave_reason2_hours_worked}};</div> {% endcomment %}
+                                           <input type="hidden" id="leave_reason2_hours_worked_text" name="leave_reason2_hours_worked_text" placeholder="加班时长0-16H之间" value="{{record.leave_reason2_hours_worked}}" class = 'form-control' >
+                                    {%else %}
+                                        _
+                                        <input type="hidden" id="leave_reason2_hours_worked_text" name="leave_reason2_hours_worked_text" placeholder="加班时长0-16H之间" value="0.0" class = 'form-control' >
+                                    {% endif %}
+                                {% endif %}
+                                </a>
+                            {% endfor %}
+                            </button>
+                        </td>  
+                    </button>
+                    {% endfor %}
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    
+    <!-- 按钮 -->
+
+    <!-- 遮罩层 -->
+    <div id="mask" class="mask" style="display: none;"></div>
+
+    <!-- 弹出菜单 -->
+    <div id="actionSheet" class="action-sheet" style="display: none;">
+        <div class="action-sheet-header d-flex justify-content-between align-items-center">
+            <h3 id="attendce_day">考勤时长修改</h3>
+            {% comment %} //关闭叉号 {% endcomment %}
+            <button type="button" id="submit_exit" class="btn-close" aria-label="关闭"></button>  
+        </div>
+        <div class="action-sheet-body">
+            <div id="record-details" style="margin-top: 20px">
+                <form id="updateForm">
+                    {% csrf_token %}
+                    {% comment %} <input type="hidden" id="id" name="id" data-id="" value=""> {% endcomment %}
+                    <div class="action-sheet-item" id="action-sheet-item-leave_reason1_hours_worked">
+                        <div class="container text-center">
+                            <div class="row align-items-center">
+                                <!-- 将文字放在一个单独的列中，并使用新的类名 -->
+                                <div class="col-3 left-aligned-label">
+                                    <span style=" font-size: 20px; font-weight: bold;">忘打卡需维护的当天时长</span>
+                                </div>
+                                <div class="col-2">
+                                    <select class="form-select" aria-label="Default select example" id="leave_reason1_hours_integer" style="margin-left: 50px;">
+                                        <option value="0" selected>0</option>
+                                        <option value="1" selected>1</option>
+                                        <option value="2">2</option>
+                                        <option value="3">3</option>
+                                        <option value="4">4</option>
+                                        <option value="5">5</option>
+                                        <option value="6">6</option>
+                                        <option value="7">7</option>
+                                        <option value="8">8</option>
+                                    </select>
+                                </div>
+                                <div class="col-2">
+                                    <select class="form-select" aria-label="Default select example" id="leave_reason1_hours_decimal" >
+                                        <option value="0.0" selected>0.0</option>
+                                        <option value="0.1">0.1</option>
+                                        <option value="0.2">0.2</option>
+                                        <option value="0.3">0.3</option>
+                                        <option value="0.4">0.4</option>
+                                        <option value="0.5">0.5</option>
+                                        <option value="0.6">0.6</option>
+                                        <option value="0.7">0.7</option>
+                                        <option value="0.8">0.8</option>
+                                        <option value="0.9">0.9</option>
+                                    </select>
+                                </div>
+                                <div class="col-2" id="leave_reason1_hours_worked_div" style="margin-left: 70px;">
+                                    <input type="text" class="form-control" id="leave_reason1_hours_worked" value="" disabled>
+                                </div>
+                                <div class="col-1" style="margin-right:60px;">
+                                    <span class="move-left">时</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                           <div class="action-sheet-item" id="action-sheet-item-leave_reason1_hours_worked" >
+                                <div class="container text-center">
+                                    <div class="row align-items-center">
+                                        <!-- 将文字放在一个单独的列中，并使用新的类名 -->
+                                        <div class="col-3 left-aligned-label">
+                                            <span style=" font-size: 20px; font-weight: bold;">当天加班时长</span>
+                                        </div>
+
+                                 
+                            <div class="col-2">
+                                <select class="form-select" aria-label="Default select example" id="leave_reason2_hours_integer" style="margin-left: 50px;">
+                                    <option value="0" selected >0</option>
+                                    <option value="1" selected >1</option>
+                                    <option value="2">2</option>
+                                    <option value="3">3</option>
+                                    <option value="4">4</option>
+                                    <option value="5">5</option>
+                                    <option value="6">6</option>
+                                    <option value="7">7</option>
+                                    <option value="8">8</option>
+                                    <option value="9">9</option>
+                                    <option value="10">10</option>
+                                    <option value="11">11</option>
+                                    <option value="12">12</option>
+                                    <option value="13">13</option>
+                                    <option value="14">14</option>
+                                    <option value="15">15</option>
+                                    <option value="16">16</option>
+                                </select>
+                                </div>
+                                <div class="col-2">
+                                <select class="form-select" aria-label="Default select example" id="leave_reason2_hours_decimal" >
+                                    <option value="0.0" selected>0.0</option>
+                                    <option value="0.1">0.1</option>
+                                    <option value="0.2">0.2</option>
+                                    <option value="0.3">0.3</option>
+                                    <option value="0.4">0.4</option>
+                                    <option value="0.5">0.5</option>
+                                    <option value="0.6">0.6</option>
+                                    <option value="0.7">0.7</option>
+                                    <option value="0.8">0.8</option>
+                                    <option value="0.9">0.9</option>
+                                </select>
+                                </div>
+                                <div class="col-2" id="leave_reason2_hours_worked_div" style="margin-left: 70px;">
+                                    <input type="text" class="form-control" id="leave_reason2_hours_worked" value="" disabled>
+                                    
+                                </div>
+                                <div class="col-1" style="margin-left:0px;">
+                                    <span class="move-left">时</span>
+                                </div>
+                         </div>
+                    </div>
+
+                 </div>
+                <button type="submit" id="clearBtn" class="btn btn-success">清除</button>
+                <button type="submit" id="submitBtn" class="btn btn-primary">保存</button>
+                <div class="loading" style="display: none;">正在保存...</div>
+            </form>
+        </div>
+    </div>
+</div>
+
+
+
+    <nav>
+            <ul class="pagination">
+                {% if interns.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link"
+                           href="?page=1&name={{ name_query }}&group={{ group_query }}&mentor={{ mentor_query }}&status={{ statu_query }}&attendence_time={{ attendence_time_query }}"
+                           aria-label="First">
+                            <span aria-hidden="true">&laquo;&laquo;</span>
+                        </a>
+                    </li>
+                    <li class="page-item">
+                        <a class="page-link"
+                           href="?page={{ interns.previous_page_number }}&name={{ name_query }}&group={{ group_query }}&mentor={{ mentor_query }}&status={{ statu_query }}&attendence_time={{ attendence_time_query }}"
+                           aria-label="Previous">
+                            <span aria-hidden="true">&laquo;</span>
+                        </a>
+                    </li>
+                {% endif %}
+                {% for num in interns.paginator.page_range %}
+                    {% if interns.number == num %}
+                        <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+                    {% elif num > interns.number|add:-3 and num < interns.number|add:3 %}
+                        <li class="page-item"><a class="page-link"
+                                                 href="?page={{ num }}&name={{ name_query }}&group={{ group_query }}&mentor={{ mentor_query }}&status={{ statu_query }}&attendence_time={{ attendence_time_query }}">{{ num }}</a>
+                        </li>
+                    {% endif %}
+                {% endfor %}
+                {% if interns.has_next %}
+                    <li class="page-item">
+                        <a class="page-link"
+                           href="?page={{ interns.next_page_number }}&name={{ name_query }}&group={{ group_query }}&mentor={{ mentor_query }}&status={{ statu_query }}&attendence_time={{ attendence_time_query }}"
+                           aria-label="Next">
+                            <span aria-hidden="true">&raquo;</span>
+                        </a>
+                    </li>
+                    <li class="page-item">
+                        <a class="page-link"
+                           href="?page={{ interns.paginator.num_pages }}&name={{ name_query }}&group={{ group_query }}&mentor={{ mentor_query }}&status={{ statu_query }}&attendence_time={{ attendence_time_query }}"
+                           aria-label="Last">
+                            <span aria-hidden="true">&raquo;&raquo;</span>
+                        </a>
+                    </li>
+                {% endif %}
+            </ul>
+        </nav>
+
+
+
+
+<script>
+
+    /*$(document).ready(function() {
+            // 绑定点击事件
+            $('.showActionSheetButton').on('click', function(e) {
+                e.preventDefault(); // 阻止默认跳转行为
+
+                
+                const timestamp = new Date().getTime(); 
+                // 获取链接的 URL
+                const url = $(this).attr('href');
+
+                // 从 href 中提取 id（例如 2446）
+                var href_id = url.split('/').pop(); // 提取最后一个部分
+
+                // 清空逻辑合并
+                $('#leave_reason1_hours_worked, #leave_reason2_hours_worked').val(''); 
+                //更行请求的url data-id
+                $('#id').val(href_id);
+                $('#id').attr('data-id', href_id); // 更新 data-id 属性   
+                
+                
+                
+
+                // 发送 AJAX 请求
+                  $.ajax({
+                    url: url + `?timestamp=${timestamp}`, // 添加时间戳防止缓存
+                    type: 'GET',
+                    cache: false, // 禁用缓存
+                    success: function(response) {
+                        // 将返回的数据显示在页面上
+                        $('#id').val(href_id);
+                        $('#id').attr('data-id', href_id); // 更新 data-id 属性
+                        // 更新输入框的值
+                        if (response.leave_reason1_hours_worked !== undefined) {
+                            $('#leave_reason1_hours_worked').val(response.leave_reason1_hours_worked);
+                        }
+                        if (response.leave_reason2_hours_worked !== undefined) {
+                            $('#leave_reason2_hours_worked').val(response.leave_reason2_hours_worked);
+                        }
+                    },
+                    error: function(xhr, status, error) {
+                        // 处理错误
+                        $('#record-details').html('<p>Error loading record details.</p>');
+                    }
+                });
+                
+            });
+        }); */
+            
+        /* $(document).on('click', '.showActionSheetButton', function(e) {
+        e.preventDefault();  // 阻止按钮默认行为 
+        
+        // 获取按钮内部元素 
+        const $button = $(this);
+        const $link = $button.find('.edit-link'); 
+        const url = $link.attr('href');
+        var href_id = url.split('/').pop(); // 提取最后一个部分
+        console.log(url);
+
+        // 定位目标容器 
+        const $targetForget = $('#action-sheet-item-leave_reason1_hours_worked');
+        const $targetOvertime = $('#action-sheet-item-leave_reason2_hours_worked');
+        
+        $('#id').val(href_id);
+        $('#id').attr('data-id', href_id); // 更新 data-id 属性  
+
+        // 清理旧输入框（防止重复）
+        $targetForget.find('input').remove(); 
+        $targetOvertime.find('input').remove(); 
+        
+        // 克隆输入元素（深拷贝）
+        const cloneInput = (selector, isVisible) => {
+            const $origin = $link.find(selector); 
+            const $clone = $origin.clone() 
+            .attr('type', isVisible ? 'text' : 'hidden')
+            .removeAttr('id style'); // 清除冲突属性 
+            
+            // 同步显示值逻辑 
+            if(isVisible) {
+            const displayVal = $origin.siblings(`.origin_${selector}`).val(); 
+            $clone.val(displayVal  || $origin.val()); 
+            }
+            return $clone;
+        };
+        
+        // 插入克隆元素 
+        $targetForget.append(cloneInput('#leave_reason1_hours_worked',  true));
+        $targetOvertime.append(cloneInput('#leave_reason2_hours_worked',  true));
+        
+        
+        // 实时同步输入值 
+        $targetForget.find('input[type="text"]').on('input',  function() {
+            $hiddenForget.val($(this).val()); 
+        });
+        $targetOvertime.find('input[type="text"]').on('input',  function() {
+            $hiddenOvertime.val($(this).val()); 
+        });
+        });
+        */
+
+</script>
+
+
+ <script>
+        // 获取所有按钮
+        const buttons = document.querySelectorAll('.showActionSheetButton');
+        
+        // 为每个按钮绑定点击事件
+        buttons.forEach(button => {
+            button.addEventListener('click', function () {
+                // 获取按钮下的第一个 input 标签（直接子级）
+                const buttonInput = this.querySelector('input');
+                const leave_reason1_div = document.getElementById('leave_reason1_hours_worked_div');
+                const leave_reason2_div = document.getElementById('leave_reason2_hours_worked_div');
+                const leave_reason1_hours_worked_text_input = this.querySelector('input[id="leave_reason1_hours_worked_text"]');
+                const leave_reason2_hours_worked_text_input = this.querySelector('input[id="leave_reason2_hours_worked_text"]');
+
+
+                console.log(leave_reason1_hours_worked_text_input);
+                console.log(leave_reason2_hours_worked_text_input);
+                console.log(buttonInput);
+                // 获取目标 form
+                const updateForm = document.getElementById('updateForm');
+
+                // 检查 form 中是否已经存在 id="id" 的 input 标签，如果存在则删除
+                const existingInput = updateForm.querySelector('input[id="id"]');
+                const existingInputleave_reason1 = updateForm.querySelectorAll('input[id="leave_reason1_hours_worked"]');
+                const existingInputleave_reason2 = updateForm.querySelectorAll('input[id="leave_reason2_hours_worked"]');
+                
+                if (existingInput) {
+                    updateForm.removeChild(existingInput);
+                }
+                // 遍历所有找到的元素，并从 DOM 中移除它们
+                existingInputleave_reason1.forEach(function(input) {
+                    input.remove(); // 从 DOM 中删除该元素
+                });
+                // 遍历所有找到的元素，并从 DOM 中移除它们
+                existingInputleave_reason2.forEach(function(input) {
+                    input.remove(); // 从 DOM 中删除该元素
+                });
+
+
+                // 如果按钮下存在 input 标签
+                if (buttonInput) {
+                    // 克隆 input 标签（避免直接移动导致原按钮结构变化）
+                    const clonedInput = buttonInput.cloneNode(true);
+
+                    // 设置 id 和 name
+                    clonedInput.id = 'id';
+                    clonedInput.name = 'id';
+
+                    // 将克隆的 input 添加到 form 中
+                    updateForm.appendChild(clonedInput);
+                } else {
+                    console.warn('按钮下没有找到 input 标签');
+                }
+
+                if (leave_reason1_hours_worked_text_input) {
+                    // 克隆  leave_reason1 input 标签（避免直接移动导致原按钮结构变化）
+                    const clonedleave_reason1Input = leave_reason1_hours_worked_text_input.cloneNode(true);
+
+                    // 设置 id 和 name
+                    clonedleave_reason1Input.id = 'leave_reason1_hours_worked';
+                    clonedleave_reason1Input.name = 'leave_reason1_hours_worked';
+                    clonedleave_reason1Input.type = 'text';
+
+                    // 将克隆的 input 添加到 form 中
+                    leave_reason1_div.appendChild(clonedleave_reason1Input);
+                } else {
+                    console.warn('按钮下没有找到 leave_reason1 input 标签');
+                }
+
+                if (leave_reason2_hours_worked_text_input) {
+                    // 克隆  leave_reason2 input 标签（避免直接移动导致原按钮结构变化）
+                    const clonedleave_reason2Input = leave_reason2_hours_worked_text_input.cloneNode(true);
+
+                    // 设置 id 和 name
+                    clonedleave_reason2Input.id = 'leave_reason2_hours_worked';
+                    clonedleave_reason2Input.name = 'leave_reason2_hours_worked';
+                    clonedleave_reason2Input.type = 'text';
+
+                    // 将克隆的 input 添加到 form 中
+                    leave_reason2_div.appendChild(clonedleave_reason2Input);
+                   
+                } else {
+                    console.warn('按钮下没有找到 leave_reason2 input 标签');
+                }
+                
+            // 事情加载后计算时长
+            //忘记打卡时长部分
+            const leaveReason1HoursInteger = document.getElementById('leave_reason1_hours_integer');
+            const leaveReason1HoursDecimal = document.getElementById('leave_reason1_hours_decimal');
+            const leaveReason1HoursWorked = document.getElementById('leave_reason1_hours_worked');
+            leaveReason1HoursWorked.disabled = true;
+            console.log(leaveReason1HoursWorked);
+            
+
+            // 初始化时根据 leave_reason1_hours_worked 的值更新整数和小数部分
+            function updateLeaveReason1FromWorked() {
+                const inputValue = parseFloat(leaveReason1HoursWorked.value);
+                if (!isNaN(inputValue)) {
+                    const integerPart = Math.floor(inputValue);
+                    const decimalPart = (inputValue - integerPart).toFixed(1);
+                    leaveReason1HoursInteger.value = integerPart;
+                    leaveReason1HoursDecimal.value = decimalPart;
+                }
+            }
+
+            // 当 leave_reason1_hours_worked 输入变化时更新整数和小数部分
+            leaveReason1HoursWorked.addEventListener('input', updateLeaveReason1FromWorked);
+
+            // 选择 leave_reason1_hours_integer 和 leave_reason1_hours_decimal 后计算 leave_reason1_hours_worked
+            function calculateLeaveReason1HoursWorked() {
+                const integerValue = parseFloat(leaveReason1HoursInteger.value);
+                const decimalValue = parseFloat(leaveReason1HoursDecimal.value);
+                if (!isNaN(integerValue) && !isNaN(decimalValue)) {
+                    const totalValue = integerValue + decimalValue;
+                    leaveReason1HoursWorked.value = totalValue;
+                    leaveReason1HoursWorked.value = totalValue.toFixed(1);
+                }
+            }
+
+            // 为 leave_reason1_hours_integer 和 leave_reason1_hours_decimal 添加事件监听器
+            leaveReason1HoursInteger.addEventListener('change', calculateLeaveReason1HoursWorked);
+            leaveReason1HoursDecimal.addEventListener('change', calculateLeaveReason1HoursWorked);
+
+            // 加班时长部分
+            const leaveReason2HoursInteger = document.getElementById('leave_reason2_hours_integer');
+            const leaveReason2HoursDecimal = document.getElementById('leave_reason2_hours_decimal');
+            const leaveReason2HoursWorked = document.getElementById('leave_reason2_hours_worked');
+            leaveReason2HoursWorked.disabled = true;
+            console.log(leaveReason2HoursWorked);
+
+            // 初始化时根据 leave_reason2_hours_worked 的值更新整数和小数部分
+            function updateLeaveReason2FromWorked() {
+            const inputValue = parseFloat(leaveReason2HoursWorked.value);
+            if (!isNaN(inputValue)) {
+                const integerPart = Math.floor(inputValue);
+                const decimalPart = (inputValue - integerPart).toFixed(1);
+                leaveReason2HoursInteger.value = integerPart;
+                leaveReason2HoursDecimal.value = decimalPart;
+                }
+            }
+
+            // 当 leave_reason2_hours_worked 输入变化时更新整数和小数部分
+            leaveReason2HoursWorked.addEventListener('input', updateLeaveReason2FromWorked);
+
+            // 选择 leave_reason2_hours_integer 和 leave_reason2_hours_decimal 后计算 leave_reason2_hours_worked
+            function calculateLeaveReason2HoursWorked() {
+                const integerValue = parseFloat(leaveReason2HoursInteger.value);
+                const decimalValue = parseFloat(leaveReason2HoursDecimal.value);
+                if (!isNaN(integerValue) && !isNaN(decimalValue)) {
+                    const totalValue = integerValue + decimalValue;
+                    leaveReason2HoursWorked.value = totalValue;
+                    leaveReason2HoursWorked.value = totalValue.toFixed(1);
+                }
+            }
+
+            // 为 leave_reason2_hours_integer 和 leave_reason2_hours_decimal 添加事件监听器
+            leaveReason2HoursInteger.addEventListener('change', calculateLeaveReason2HoursWorked);
+            leaveReason2HoursDecimal.addEventListener('change', calculateLeaveReason2HoursWorked);
+
+            // 初始化调用，根据初始值更新整数和小数部分
+            updateLeaveReason1FromWorked();
+            updateLeaveReason2FromWorked();
+            });
+        });
+</script>
+
+<script>
+    // 设定select最大值小数选择只能是0.0 
+    const calculateHours = (containerID, outputID, maxInt) => { // 新增maxInt参数 
+    const container = document.getElementById(containerID); 
+    const selects = container.querySelectorAll('select'); 
+    const output = document.getElementById(outputID); 
+    const decimalSelect = selects[1]; // 获取小数选择框 
+
+    const calculate = () => {
+    const intVal = parseFloat(selects[0].value);
+    const decVal = parseFloat(decimalSelect.value); 
+    
+    // 智能重置逻辑 
+    if (intVal === maxInt) {
+        decimalSelect.value  = '0.0';
+        decimalSelect.disabled  = true; // 禁用小数选择 
+    } else {
+        decimalSelect.disabled  = false; // 恢复可用 
+    }
+
+    output.value  = (intVal + (decimalSelect.disabled  ? 0 : decVal)).toFixed(1);
+    output
+    };
+
+    // 初始化时强制执行一次判断 
+    calculate();
+    
+    selects[0].addEventListener('change', calculate);
+    decimalSelect.addEventListener('change',  calculate);
+    };
+    
+    // 初始化时传入不同阈值 
+    window.addEventListener('DOMContentLoaded',  () => {
+        calculateHours('action-sheet-item-leave_reason1_hours_worked', 'leave_reason1_hours_worked', 8);
+        calculateHours('action-sheet-item-leave_reason2_hours_worked', 'leave_reason2_hours_worked', 16);
+    });
+
+</script>
+
+
+<script>
+$(document).ready(function() {
+    $('#submitBtn').click(function(e) {
+        e.preventDefault(); 
+
+        //var id = $('#id').val();
+        // 获取 data-id 的值
+        var inputElement = document.getElementById('id');
+        var id = inputElement.getAttribute('data-id');
+
+        var url = '/manage_work_records_edit_reason/' + id;
+
+        // 获取输入值
+        var leaveReason1 = parseFloat($('#leave_reason1_hours_worked').val());
+        var leaveReason2 = parseFloat($('#leave_reason2_hours_worked').val());
+
+        /*
+        // 验证 leave_reason1_hours_worked 是否在 0.0 < leave_reason1_hours_worked <= 8.0 之间
+        if (leaveReason1 <= 0.0 || leaveReason1 > 8.0) {
+            alert('忘记打卡时长必须在0.0到8.0小时之间（不包括0.0，包括8.0）');
+            return false;
+        }
+
+        // 验证 leave_reason2_hours_worked 是否在 0.0 < leave_reason2_hours_worked < 16.0 之间
+        if (leaveReason2 <= 0.0 || leaveReason2 > 16.0) {
+            alert('加班时长必须在0.0到16.0小时之间（不包括0.0，包括16.0）');
+            return false;
+        }*/
+
+        if ((leaveReason1 <= 0.0 || leaveReason1 > 8.0 ) && (leaveReason2 <= 0.0 || leaveReason2 > 16.0)) {
+            alert('忘记打卡时长和加班时长输入值无效，请检查');
+            return false;
+        }
+        
+        var $submitBtn = $('#record-details');
+        var $loading = $('.loading');
+ 
+        $submitBtn.prop('disabled',  true);
+        $loading.show(); 
+ 
+        // 获取CSRF令牌 
+        var csrftoken = $('input[name="csrfmiddlewaretoken"]').val();
+ 
+        $.ajax({
+            url: url,
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': csrftoken 
+            },
+            contentType: 'application/json',
+            cache: false, // 禁用缓存
+            data: JSON.stringify({ 
+                leave_reason1_hours_worked: leaveReason1,
+                leave_reason2_hours_worked: leaveReason2
+            }),
+            success: function(response) {
+                if (response.status === 'success') {
+                    alert('记录已成功更新!');
+                    window.location.reload(true); // 强制刷新页面
+                    //location.reload(); 
+                } else {
+                    alert(response.message); 
+                }
+            },
+            error: function(xhr, status, error) {
+                // 请求失败时的处理
+                console.log("Error occurred:", xhr.responseJSON); // 记录错误到控制台
+                alert('更新失败');
+            },
+            complete: function() {
+                $submitBtn.prop('disabled',  false);
+                $loading.hide(); 
+            }
+        });
+    });
+});
+// 清除按钮逻辑（新增代码）
+$('#clearBtn').click(function(e) {
+        e.preventDefault();
+        var inputElement = document.getElementById('id');
+        var id = inputElement.getAttribute('data-id');
+        var url = '/manage_work_records_edit_reason/' + id;
+        
+        var $clearBtn = $(this);
+        var $loading = $('.loading');
+ 
+        $clearBtn.prop('disabled',  true);
+        $loading.show(); 
+ 
+        var csrftoken = $('input[name="csrfmiddlewaretoken"]').val();
+ 
+        $.ajax({
+            url: url,
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': csrftoken 
+            },
+            contentType: 'application/json',
+            cache: false,
+            data: JSON.stringify({ 
+                leave_reason1_hours_worked: null,  // 设为空值
+                leave_reason2_hours_worked: null   // 设为空值
+            }),
+            success: function(response) {
+                if (response.status === 'success') {
+                    alert('记录已成功清除!');
+                    window.location.reload(true);
+                } else {
+                    alert(response.message); 
+                }
+            },
+            error: function(xhr, status, error) {
+                console.log("Error occurred:", xhr.responseJSON);
+                alert('清除失败');
+            },
+            complete: function() {
+                $clearBtn.prop('disabled',  false);
+                $loading.hide(); 
+            }
+        });
+    });
+</script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+    // 获取按钮、遮罩层和弹出菜单
+    const showButtonelements = document.getElementsByClassName('showActionSheetButton');;
+    const mask = document.getElementById('mask');
+    const submit_exit = document.getElementById('submit_exit');
+    const actionSheet = document.getElementById('actionSheet');
+
+    // 检查是否获取到了元素
+    if (showButtonelements.length > 0) {
+        // 遍历所有获取到的元素
+        for (var i = 0; i < showButtonelements.length; i++) {
+            // 对每个元素执行一些操作，比如添加事件监听器
+            showButtonelements[i].addEventListener('click', function() {
+                mask.style.display = 'block';
+                actionSheet.style.display = 'block';
+            });
+        }
+    } else {
+        console.log('No elements found with class name "showActionSheetButton".');
+    }
+
+    // 点击遮罩层隐藏遮罩层和弹出菜单
+    submit_exit.addEventListener('click', function () {
+        mask.style.display = 'none';
+        actionSheet.style.display = 'none';
+    });
+});
+</script>
+
+{% endblock %}

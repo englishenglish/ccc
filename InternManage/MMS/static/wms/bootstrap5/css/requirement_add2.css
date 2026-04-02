@@ -1,0 +1,162 @@
+
+/* 去除a标签自带的属性，每个css文件都要写 */
+a{
+    text-decoration: none; /* 去除下划线 */
+    color:inherit;/* 继承父元素的颜色 */
+}
+
+
+
+.requirement_add{
+    background-color: #ffffff;;
+    padding: 1vh;
+    justify-content: space-between;
+    max-width: 70vw;
+
+}
+.requirement_add .mb-3 {
+    display: flex;
+    flex: 0 0 33%;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 10%;
+    white-space: nowrap;
+}
+
+.requirement_add .form-label {
+    /* font-weight: bold; */
+    color: #333;
+    margin-right: 0.6vw;
+    text-align: right;
+    /* padding-right:0.6vw; */
+    width: 7rem;
+
+}
+/* .required {
+    color: red;
+    margin-left: 2px;
+} */
+.requirement_add .form-label:before{
+    content: '* ';
+    color: red;
+}
+
+
+
+.requirement_add .input-field {
+    padding-top: 0.06vw;
+    padding-bottom: 0.12vw;
+    width: 9.68vw; /* 输入框宽度 */
+    height: 1.8vw;
+    border: 1px solid #ccc; /* 输入框边框 */
+    cursor: pointer; /* 鼠标悬停指针 */
+    /* border-radius: 5px; */
+    /* display: flex; */
+    text-align: center; /* 文本居中 */
+    padding: 0.12vw;
+}
+.requirement_add .sta{
+    position: relative;
+    left: 0.3vw;
+}
+.text-more{
+    border: 1px solid #ccc; /* 输入框边框 */
+}
+
+.ivu-input{
+    padding-bottom:  0.12vw;
+    padding-top: 0.06vw;
+    /* float: left; */
+    /* display: inline-block; */
+    border: 1px solid #ccc; /* 输入框边框 */
+    width: 9.68vw; /* 输入框宽度 */
+    height: 1.8vw;
+    /* position: relative;
+    right:2.6029vw; */
+    cursor: text;
+    transition: border .2s ease-in-out, background .2s ease-in-out, box-shadow .2s ease-in-out;
+    padding: 0.12vw;
+}
+
+.ivu-input2{
+    padding-bottom:  0.12vw;
+    padding-top: 0.06vw;
+    /* float: left; */
+    /* display: inline-block; */
+    border: 1px solid #ccc; /* 输入框边框 */
+    width: 56vw; /* 输入框宽度 */
+    height: 15vh;
+    /* position: relative;
+    right:2.6029vw; */
+    cursor: text;
+    transition: border .2s ease-in-out, background .2s ease-in-out, box-shadow .2s ease-in-out;
+    padding: 0.12vw;
+    left:10vw;
+}
+
+
+
+.btn.submit {
+    background-color: #007bff;
+    border-color: none;
+    border-radius: 5px;
+    color: #ffffff; /* 字体颜色 */
+}
+
+.btn.submit:hover {
+    background-color: #0056b3;
+    /* border-color: #0056b3; */
+}
+
+.btn.submit:disabled {
+    background-color: #979393; /* 禁用状态背景 */
+    cursor: not-allowed; /* 鼠标悬停样式 */
+    border-color: none; /* 边框颜色 */
+    color: #ffffff; /* 字体颜色 */
+}
+
+
+.section {
+    margin-bottom: 1.21vw;
+}
+
+.section h2 {
+    border-bottom: 1px solid #ccc;
+    padding-bottom: 0.6vw;
+    margin-bottom: 1.21vw;
+    font-size: 0.96vw
+}
+
+.section div {
+    display: flex;
+    justify-content: space-between;
+}
+
+/* .section div label {
+    width: 30%;
+    color: #333;
+} */
+
+.section div span {
+    width: 65%;
+}
+
+.modal-dialog {
+    /* margin-left: 10%;
+    margin-right: 10%; */
+    min-width: 80%;
+  }
+    .Month {
+        display: flex;
+        flex-wrap: wrap;  /* 允许换行 */
+    }
+    .requirement_add .Month .mb-3 {
+        display: flex;
+        flex: 0 0 33%;
+        align-items: center;
+        white-space: nowrap;
+    }
+
+
+
+

@@ -1,0 +1,343 @@
+{% extends "base.html" %}
+{% load static %}
+
+
+{% block title %}
+    {% if form.instance.pk %}
+        实习生编辑页面
+    {% else %}
+        实习生添加页面
+    {% endif %}
+
+{% endblock %}
+
+{% block style %}
+    <link rel="stylesheet" href="{% static 'wms/bootstrap5/css/intern_add-dropdown-content.css' %}">
+    <link rel="stylesheet" href="{% static 'wms/bootstrap5/css/intern_add2.css' %}">
+{% endblock %}
+
+
+
+{% block  content %}
+    <div class="container  con2">
+        <h2>{% if form.instance.pk %}编辑实习生{% else %}新增实习生{% endif %}</h2>
+        <form action="" method="post" enctype="multipart/form-data" id="myForm">
+            {% csrf_token %}
+            <div class="section">
+                <h2><strong>基本信息</strong></h2>
+                <div>
+                    <div class="mb-3">
+                        &emsp;&emsp;<label for="name" class="form-label1">姓名:</label>
+                        {{ form.name }}
+                    </div>
+                    <div class="mb-3">
+                        &emsp;&emsp;<label for="gender" class="form-label1">性别:</label>
+                        {{ form.gender }}
+
+                    </div>
+                    <div class="mb-3">
+                        &emsp;&emsp;<label for="source" class="form-label1">来源:</label>
+                        {{ form.source }}
+                    </div>
+                </div>
+
+                <div>
+                    <div class="mb-3">
+                        <label for="stu_home" class="form-label1">&emsp;户籍地:</label>
+                        {{ form.stu_home }}
+                    </div>
+                    <div class="mb-3">
+                        <label for="phone_number" class="form-label1">电话:</label>
+                        {{ form.phone_number }}
+                    </div>
+                    <div class="mb-3">
+                        <label for="email" class="form-label1">邮箱:</label>
+                        {{ form.email }}
+                    </div>
+                </div>
+
+                <div>
+                    <div class="mb-3">
+                        <label for="enter_time" class="form-label">入职时间:</label>
+
+                        {% if  form.instance.pk %}
+                            <input type="date" name="enter_time" value="{{ enter_time }}" required id="id_enter_time">
+                        {% else %}
+                            {{ form.enter_time }}
+                        {% endif %}
+                    </div>
+                    <div class="mb-3">
+                        &emsp;&emsp;<label for="exit_time" class="form-label">离职时间:</label>
+
+                        {% if  form.instance.pk %}
+                            <input type="date" name="exit_time" value="{{ exit_time }}" required id="id_exit_time">
+                        {% else %}
+                            {{ form.exit_time }}
+                        {% endif %}
+
+                        {#<input type="datetime-local" value="{{ form.exit_time }}" name="{{ form.enter_time }}">#}
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="attendance_days" class="form-label1">一周出勤天数:</label>
+                        {{ form.attendance_days }}
+                        {#<input type="datetime-local" value="{{ form.exit_time }}" name="{{ form.enter_time }}">#}
+                    </div>
+                </div>
+                    <div>
+
+                    <div class="mb-3">
+                        <label for="is_accommodation" class="form-label1">是否住宿:</label>
+                        {{form.is_accommodation}}
+                    </div>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2><strong>教育信息</strong></h2>
+
+                <div>
+                    <div class="mb-3">
+                        &emsp;&emsp;<label for="school" class="form-label1">学校:</label>
+                        {{ form.school }}
+                    </div>
+
+                    <div class="mb-3">
+                        &emsp;&emsp;<label for="major" class="form-label1">专业:</label>
+                        {{ form.major }}
+                    </div>
+
+                    <div class="mb-3">
+                        &emsp;&emsp;<label for="edu_bg" class="form-label1">学历:</label>
+                        {{ form.edu_bg }}
+                    </div>
+                </div>
+                <div>
+                    <div class="mb-3">
+                        &emsp;&emsp;<label for="grade" class="form-label1">年级:</label>
+                        {{ form.grade }}
+                    </div>
+                    <div class="mb-3">
+                        <label for="school_area" class="form-label1">学校地区:</label>
+                        {{ form.school_area }}
+                    </div>
+                    <div class="mb-3">
+                        <label for="graduation_time" class="form-label1">毕业时间:</label>
+                        {% if  form.instance.pk %}
+                            <input type="date" name="graduation_time" value="{{ graduation_time }}" required
+                                   id="id_graduation_time">
+                        {% else %}
+                            {{ form.graduation_time }}
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div>
+                    <div class="mb-3">
+                        <label for="link" class="form-label1">简历文件:</label>
+                        {{ form.link }}
+                    </div>
+                </div>
+            </div>
+
+
+            <div class="section">
+                <h2>岗位信息</h2>
+                <div>
+                    <div class="mb-3">
+                        &emsp;&emsp;<label class="form-label1" for="stu_group">组别:</label>
+                        {{ form.stu_group }}
+                    </div>
+                    <div class="mb-3 ">
+                        &emsp;&emsp;<label for="stu_area" class="form-label1">地区:</label>
+                        {{ form.stu_area }}
+                    </div>
+
+                    <div class="mb-3 sta">
+                        <label for="station" class="form-label1">模块:</label>
+                        <div class="dropdown">
+
+                            {# <input type="text" name="{{ form.station }}" class="input-field" id="dropdownInput">#}
+                            {{ form.station }}
+                            <div class="dropdown-content" id="myDropdown1" style="display: none;">
+                                {% for key,values in category_module_dic.items %}
+                                    <a href="#" data-dropdown="1">{{ key }}</a>
+                                {% endfor %}
+                            </div>
+                            <div class="dropdown-content" id="myDropdown2" style="left: 149px; display: none;">
+                                <!-- 二级选项将通过 JavaScript 动态添加 -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="mb-3">
+                        &emsp;&emsp;<label for="mentor" class="form-label1">导师:</label>
+                        {{ form.mentor }}
+                    </div>
+                    <div class="mb-3">
+                        &emsp;&emsp;<label for="system" class="form-label1">系统:</label>
+                        {{ form.system }}
+                        &emsp;
+                    </div>
+                    <div class="mb-3">
+                        <label for="number" class="form-label1">工号:</label>
+                        {{ form.number }}
+                    </div>
+                </div>
+
+                <div>
+                    <div class="mb-3">
+                        &emsp;&emsp;<label for="status" class="form-label">状态:</label>
+                        {{ form.status }}
+
+                    </div>
+                    <div class="mb-3">
+                    <label for="requirement" class="form-label">需求单:</label>
+                        {{ form.requirement }}&emsp;
+                        <input 
+            type="text" 
+            id="mentorFilter" 
+            class="form-control" 
+            placeholder="输入导师姓名过滤"
+        >
+        </div>
+                </div>
+                <div>
+                    <div class="mb-3" id="textremark">
+                        &emsp;&emsp;<label for="text_more" class="form-label1"
+                                           style="margin-right: 0px;">&emsp;备注:</label>
+                        {{ form.text_more }}
+                    </div>
+                    <div class="mb-3" id="resignRemarkContainer" style="display: none;">
+                        <label for="resign_remark" class="form-label">离职评价:</label>
+                        {{ form.resign_remark }}
+                    </div>
+                </div>
+            </div>
+            <input type="submit" value="{% if form.instance.pk %}保存更改{% else %}添加实习生{% endif %}"
+                   class="btn submit" id="submitBtn">
+            {% if form.errors %}
+                <ul>
+                    {% for field in form %}
+                        {% for error in field.errors %}
+                            <li>{{ field.label }}:{{ error }}</li>
+                        {% endfor %}
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        </form>
+    </div>
+    <script>
+        // 按钮禁止提交
+        // 获取textarea和按钮元素
+        var textArea = document.getElementById('id_resign_remark');
+        var submitBtn = document.getElementById('submitBtn');
+        var statusSelect = document.getElementById("id_status"); 
+        // 监听下拉菜单变化
+        
+        // 获取包含textarea的div元素
+        var containerDiv = document.getElementById('resignRemarkContainer');
+        //进入页面如果是离职 显示框
+        window.onload = function () {
+            // 检查textarea是否有内容
+            if (statusSelect.value === "11") {
+                // 如果有内容，则显示包含textarea的div
+                containerDiv.style.display = 'block';
+            }
+            // 否则，保持div隐藏状态（这里不需要额外的代码，因为CSS已经设置了display:none）
+        };
+
+        //2 进入页面如果是离职 显示框
+        statusSelect.addEventListener("change", function () {
+            if (statusSelect.value === "11") {
+               containerDiv.style.display = 'block';
+               if (textArea.value.length < 10) {
+                submitBtn.disabled = true; // 禁用按钮
+                }else {
+                    submitBtn.disabled = false; // 启用按钮
+                }
+           }else{
+            containerDiv.style.display = 'none';
+            submitBtn.disabled = false; // 启用按钮
+         }
+        });
+
+
+        // 监听textarea的输入事件
+        textArea.addEventListener('input', function () {
+            // 检查输入字符数
+            if (textArea.value.length < 10) {
+                submitBtn.disabled = true; // 禁用按钮
+            } else {
+                submitBtn.disabled = false; // 启用按钮
+            }
+        });
+
+        // 离职评价是否显示
+        document.addEventListener("DOMContentLoaded", function () {
+            
+
+            // 监听下拉菜单变化
+            statusSelect.addEventListener("change", function () {
+                if (statusSelect.value === "11") {
+                    resignRemarkContainer.style.display = "block flex"; // 显示离职评价
+                } else {
+                    resignRemarkContainer.style.display = "none"; // 隐藏离职评价
+                }
+            });
+        });
+
+        // 假设我们要禁用ID为"id_name"的input元素
+        // 假设我们要禁用ID为"input1"和"input2"的input元素
+
+        var idsToDisable = ["id_name", "id_stu_home", "id_phone_number", "id_email", "id_school", "id_major", "id_text_more", "dropdownInput", "id_number", "id_graduation_time","id_requirement","mentorFilter"];
+        idsToDisable.forEach(function (id) {
+            var inputElement = document.getElementById(id);
+            if (inputElement) {
+                inputElement.readOnly = true;
+            }
+        });
+
+        var idsToDisable2 = ["id_gender", "id_source", "id_edu_bg", "id_grade", "id_link", "id_stu_group", "id_stu_area", "id_mentor", "id_system", "link-clear_id","id_is_accommodation","id_attendance_days","id_requirement","mentorFilter"];
+        idsToDisable2.forEach(function (id) {
+            var inputElement2 = document.getElementById(id);
+            if (inputElement2) {
+                inputElement2.disabled = true;
+            }
+        });
+
+
+        document.getElementById('myForm').addEventListener('submit', function (event) {
+            // 遍历 ID 数组
+            idsToDisable2.forEach(function (id) {
+                // 获取对应的 select 元素
+                var selectElement = document.getElementById(id);
+                // 检查元素是否存在，然后移除 disabled 属性
+                if (selectElement) {
+                    selectElement.disabled = false;
+                }
+            });
+        });
+        <!-- 可选的JavaScript来进一步增强用户体验，比如禁止点击事件 -->
+
+
+        // 获取<select>元素
+        var selectElem = document.getElementById('id_status');
+
+        // 遍历<select>中的所有<option>元素
+        for (var i = 0; i < selectElem.options.length; i++) {
+            var option = selectElem.options[i];
+
+            // 如果<option>的value不是10或11，则隐藏它
+            if (option.value !== '10' && option.value !== '11') {
+                option.style.display = 'none'; // 在某些浏览器中可能不起作用
+                // 更兼容的方法是使用 option.hidden = true;
+                option.hidden = true;
+            }
+        }
+
+    </script>
+{% endblock %}
+

@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}
+    首页
+{% endblock %}
+
+{% block style %}
+    <link rel="stylesheet" href="{% static 'wms/bootstrap5/css/index.css' %}">
+    <style>
+        /* 如果 index.css 里有影响全局布局的代码（如修改了 body 的 margin），
+           请务必在这里检查，否则会导致导航栏位置偏移。
+           通常首页保持干净即可。
+        */
+        #main {
+            /* base.html 的容器已经有了 mt-4 (margin-top),
+               这里再加 mt-4 会导致双倍间距，建议根据实际情况保留或删除
+            */
+            margin-top: 1.5rem;
+        }
+    </style>
+{% endblock %}
+
+{# 建议直接使用 content 块，这样能继承 base.html 容器的对齐规则，避免导航栏错位 #}
+{% block content %}
+    <div id="main" style="text-align:center">
+        <img src="{% static 'wms/bootstrap5/Flowchart.jpg' %}"
+             alt="流程图"
+             class="img-fluid shadow-sm rounded"
+             style="max-width: 95%; height: auto;">
+    </div>
+{% endblock %}
+
+{# 原本的 block image 可以留空或删除 #}
+{% block image %}
+{% endblock %}

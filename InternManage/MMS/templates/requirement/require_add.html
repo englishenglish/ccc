@@ -1,0 +1,574 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}
+
+    {% if require_form.instance.pk %}
+        编辑页面
+    {% else %}
+        新增页面
+    {% endif %}
+{% endblock %}
+
+{% block style %}
+    <link rel="stylesheet" href="{% static 'wms/bootstrap5/css/requirement_add2.css' %}">
+    <link rel="stylesheet" href="{% static 'wms/bootstrap5/css/intern_add-dropdown-content.css' %}">
+{% endblock %}
+
+
+{% block content %}
+    <div class="container requirement_add mt-4" id="myModal">
+        <h2 style="text-align: center">{% if require_form.instance.pk %}需求编辑页面{% else %}
+            需求新增页面{% endif %}</h2>
+        <form action="" method="post" id="myForm">
+            {% csrf_token %}
+            <div class="section">
+                <h2><strong>需求背景</strong></h2>
+                <div>
+                    <div class="mb-3">
+                        <label for="id_group" class="form-label">组别:</label>
+                        {{ require_form.group }}
+                    </div>
+                    <div class="mb-3">
+                        <label for="id_mentor" class="form-label">需求方:</label>
+                        {{ require_form.mentor }}
+                    </div>
+                    <div class="mb-3 sta">
+                        <label for="station" class="form-label">模块:</label>
+                        <div class="dropdown">
+                            {{ require_form.station }}
+                            <div class="dropdown-content" id="myDropdown1" style="display: none;">
+                                {% for key,values in category_module_dic.items %}
+                                    <a href="#" data-dropdown="1">{{ key }}</a>
+                                {% endfor %}
+                            </div>
+                            <div class="dropdown-content" id="myDropdown2" style="left: 149px; display: none;">
+                                <!-- 二级选项将通过 JavaScript 动态添加 -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <div class="mb-3">
+                        <label for="id_area" class="form-label">地区:</label>
+                        {{ require_form.area }}
+                    </div>
+                    <div class="mb-3">
+                        <label for="id_demand_priority" class="form-label">需求优先级:</label>
+                        {{ require_form.demand_priority }}
+                    </div>
+                    <div class="mb-3">
+                        <label for="id_demand_category" class="form-label">需求分类:</label>
+                        {{ require_form.demand_category }}
+                    </div>
+                </div>
+                <div>
+
+                    <div class="mb-3">
+                        &emsp;&emsp;<label for="id_demand_subcategory" class="form-label">需求子分类:</label>
+                        {{ require_form.demand_subcategory }}&emsp;&emsp;
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="id_investment_direction" class="form-label">投入方向:</label>
+                        {{ require_form.investment_direction }}
+                    </div>
+                    <div class="mb-3">
+                        <label for="id_isLargeModel" class="form-label">是否大模型:</label>
+                        {{ require_form.isLargeModel }}
+                    </div>
+                </div>
+                <div>
+                    <div class="mb-3">
+                        <label for="id_job_content" class="form-label">工作内容:</label>
+                        {{ require_form.job_content }}
+                    </div>
+                    <div class="mb-3">
+                        <label for="id_total_task" class="form-label">数据规划总量:</label>
+                        {{ require_form.total_task }}
+                    </div>
+                    <div class="mb-3">
+                        <label for="id_per_production" class="form-label">人均产量/天:</label>
+                        {{ require_form.per_production }}
+                    </div>
+                </div>
+                <div>
+
+                    <div class="mb-3">
+                        <label for="id_data_difficulty" class="form-label">数据难度:</label>
+                        {{ require_form.data_difficulty }}
+                    </div>
+                    <div class="mb-3">
+                        <label for="id_start_time" class="form-label">开始时间:</label>
+
+
+                        {% if  require_form.instance.pk %}
+                            <input type="date" name="start_time" value="{{ start_time }}" required id="id_start_time">
+                        {% else %}
+                            {{ require_form.start_time }}
+                        {% endif %}
+                    </div>
+                    <div class="mb-3">
+                        <label for="id_end_time" class="form-label">结束时间:</label>
+
+                        {% if  require_form.instance.pk %}
+                            <input type="date" name="end_time" value="{{ end_time }}" required id="id_end_time">
+                        {% else %}
+                            {{ require_form.end_time }}
+                        {% endif %}
+                    </div>
+                </div>
+                <div>
+                    <div class="mb-3">
+                        <label for="id_system" class="form-label">系统:</label>
+                        {{ require_form.system }}
+                    </div>
+                </div>
+                {% comment %} <div>
+                    <div class="mb-3">
+                        &emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;{{ require_form.system_remark }}
+                    </div>
+                </div> {% endcomment %}
+            </div>
+
+            <div class="section">
+                <h2><strong>需求明细</strong></h2>
+                <div>
+                    <div class="mb-3">
+                        <label for="id_expected_major" class="form-label">专业属性:</label>
+                        {{ require_form.expected_major }}
+                    </div>
+                    <div class="mb-3">
+                        <label for="id_major_add" class="form-label">专业属性补充:</label>
+                        {{ require_form.major_add }}
+                    </div>
+                    <div class="mb-3">
+                        <label for="id_edu_bg" class="form-label">学历:</label>
+                        {{ require_form.edu_bg }}
+                    </div>
+                </div>
+
+                <div class="Month">
+                    <div class="month mb-3">
+                        <label for="year_2024_11" class="form-label">需求人数<br>（2024_11）:</label>
+                        {{ month_demand_form.year_2024_11 }}
+                    </div>
+                    <div class="month mb-3">
+                        <label for="year_2024_12" class="form-label">需求人数<br>（2024_12）:</label>
+                        {{ month_demand_form.year_2024_12 }}
+                    </div>
+                    <div class="month mb-3">
+                        <label for="year_2025_1" class="form-label">需求人数<br>（2025_1）:</label>
+                        {{ month_demand_form.year_2025_1 }}
+                    </div>
+                    <div class="month mb-3">
+                        <label for="year_2025_2" class="form-label">需求人数<br>（2025_2）:</label>
+                        {{ month_demand_form.year_2025_2 }}
+                    </div>
+                    <div class="month mb-3">
+                        <label for="year_2025_3" class="form-label">需求人数<br>（2025_3）:</label>
+                        {{ month_demand_form.year_2025_3 }}
+                    </div>
+                    <div class="month mb-3">
+                        <label for="year_2025_4" class="form-label">需求人数<br>（2025_4）:</label>
+                        {{ month_demand_form.year_2025_4 }}
+                    </div>
+                    <div class="month mb-3">
+                        <label for="year_2025_5" class="form-label">需求人数<br>（2025_5）:</label>
+                        {{ month_demand_form.year_2025_5 }}
+                    </div>
+                    <div class="month mb-3">
+                        <label for="year_2025_6" class="form-label">需求人数<br>（2025_6）:</label>
+                        {{ month_demand_form.year_2025_6 }}
+                    </div>
+                    <div class="month mb-3">
+                        <label for="year_2025_7" class="form-label">需求人数<br>（2025_7）:</label>
+                        {{ month_demand_form.year_2025_7 }}
+                    </div>
+                    <div class="month mb-3">
+                        <label for="year_2025_8" class="form-label">需求人数<br>（2025_8）:</label>
+                        {{ month_demand_form.year_2025_8 }}
+                    </div>
+
+                    <div class="month mb-3">
+                        <label for="year_2025_9" class="form-label">需求人数<br>（2025_9）:</label>
+                        {{ month_demand_form.year_2025_9 }}
+                    </div>
+                    <div class="month mb-3">
+                        <label for="year_2025_10" class="form-label">需求人数<br>（2025_10）:</label>
+                        {{ month_demand_form.year_2025_10 }}
+                    </div>
+                    <div class="month mb-3">
+                        <label for="year_2025_11" class="form-label">需求人数<br>（2025_11）:</label>
+                        {{ month_demand_form.year_2025_11 }}
+                    </div>
+                    <div class="month mb-3">
+                        <label for="year_2025_12" class="form-label">需求人数<br>（2025_12）:</label>
+                        {{ month_demand_form.year_2025_12 }}
+                    </div>
+                    <div class="month mb-3">
+                        <label for="year_2026_1" class="form-label">需求人数<br>（2026_1）:</label>
+                        {{ month_demand_form.year_2026_1 }}
+                    </div>
+                    <div class="month mb-3">
+                        <label for="year_2026_2" class="form-label">需求人数<br>（2026_2）:</label>
+                        {{ month_demand_form.year_2026_2 }}
+                    </div>
+                    <div class="month mb-3">
+                        <label for="year_2026_3" class="form-label">需求人数<br>（2026_3）:</label>
+                        {{ month_demand_form.year_2026_3 }}
+                    </div>
+                    <div class="month mb-3">
+                        <label for="year_2026_4" class="form-label">需求人数<br>（2026_4）:</label>
+                        {{ month_demand_form.year_2026_4 }}
+                    </div>
+                    <div class="month mb-3">
+                        <label for="year_2026_5" class="form-label">需求人数<br>（2026_5）:</label>
+                        {{ month_demand_form.year_2026_5 }}
+                    </div>
+                    <div class="month mb-3">
+                        <label for="year_2026_6" class="form-label">需求人数<br>（2026_6）:</label>
+                        {{ month_demand_form.year_2026_6 }}
+                    </div>
+                    <div class="month mb-3">
+                        <label for="year_2026_7" class="form-label">需求人数<br>（2026_7）:</label>
+                        {{ month_demand_form.year_2026_7 }}
+                    </div>
+                    <div class="month mb-3">
+                        <label for="year_2026_8" class="form-label">需求人数<br>（2026_8）:</label>
+                        {{ month_demand_form.year_2026_8 }}
+                    </div>
+                    <div class="month mb-3">
+                        <label for="year_2026_9" class="form-label">需求人数<br>（2026_9）:</label>
+                        {{ month_demand_form.year_2026_9 }}
+                    </div>
+                    <div class="month mb-3">
+                        <label for="year_2026_10" class="form-label">需求人数<br>（2026_10）:</label>
+                        {{ month_demand_form.year_2026_10 }}
+                    </div>
+                    <div class="month mb-3">
+                        <label for="year_2026_11" class="form-label">需求人数<br>（2026_11）:</label>
+                        {{ month_demand_form.year_2026_11 }}
+                    </div>
+                    <div class="month mb-3">
+                        <label for="year_2026_12" class="form-label">需求人数<br>（2026_12）:</label>
+                        {{ month_demand_form.year_2026_12 }}
+                    </div>
+                </div>
+
+                <div>
+                    <div class="mb-3">
+                        &emsp;&emsp;&emsp;&emsp;<label for="id_job_responsibilities"
+                                                       class="form-label">岗位职责:</label>
+                        {{ require_form.job_responsibilities }}
+                    </div>
+
+                </div>
+                <div>
+                    <div class="mb-3">
+                        &emsp;&emsp;&emsp;&emsp;<label for="id_job_requirements" class="form-label">岗位要求:</label>
+                        {{ require_form.job_requirements }}
+                    </div>
+                </div>
+                <div>
+                    <div class="mb-3">
+                        &emsp;&emsp;&emsp;&emsp;<label for="id_salary" class="form-label">福利待遇:</label>
+                        {{ require_form.salary }}
+                    </div>
+                </div>
+                <div>
+                    <div class="mb-3">
+                        <label for="isRefresh" class="form-label">状态:</label>
+                        {{ require_form.isRefresh }}
+                    </div>
+                </div>
+            </div>
+
+
+            <div class="modal-footer">
+                <button type="submit" class="btn btn-primary submit">确定</button>
+                <!-- <input type="submit" value="确定" class="btn submit" id="submitBtn"> -->
+            </div>
+            {% if form.errors %}
+                <ul>
+                    {% for field in form %}
+                        {% for error in field.errors %}
+                            <li>{{ field.label }}:{{ error }}</li>
+                        {% endfor %}
+                    {% endfor %}
+                </ul>
+            {% endif %}
+
+        </form>
+    </div>
+    <script>
+        // 一级分类和二级分类的对应关系
+        const subcategoriesByCategory =
+            {
+                {% for key,values in category_module_dic.items %}
+                    "{{ key }}": [{% for value in values %}
+                        "{{ value }}",
+                    {% endfor %}],
+                {% endfor %}
+                {#'语种类': ['日语资源制作', '韩语资源制作'],#}
+                {#'大模型类': ['大模型-数据筛选', '大模型-英文高优筛选'],#}
+                {#'常规': ['音频与文本分析', '小说对话旁白校验'],#}
+                {#'寰语': ['超拟人-情感风格标注（寰语）', '录音师助理（寰语）'],#}
+                {#'调研类': ['产品调研', '大模型调研'],#}
+                {#'计算机类': ['数据分析', '数据处理', '数据分析', '数据处理', '数据分析', '数据处理']#}
+            };
+        const dropdownInput = document.getElementById('dropdownInput');
+        const dropdown1 = document.getElementById('myDropdown1');
+        const dropdown2 = document.getElementById('myDropdown2');
+        // 页面加载时默认显示“语种类”对应的分类
+        updateSubcategories('语种类');
+        // 点击输入框时显示所有下拉菜单
+        dropdownInput.onclick = function () {
+            dropdown1.style.display = 'block';
+            dropdown2.style.display = 'block';
+        };
+        // 点击一级下拉菜单的链接时，更新二级下拉菜单内容
+        dropdown1.addEventListener('click', function (event) {
+            event.stopPropagation(); // 阻止事件冒泡
+            if (event.target.tagName === 'A') {
+                event.preventDefault(); // 阻止默认行为
+                const selectedCategory = event.target.textContent;
+                updateSubcategories(selectedCategory);
+            }
+        });
+        // 点击二级下拉菜单的链接时，将文本填入输入框
+        dropdown2.addEventListener('click', function (event) {
+
+            if (event.target.tagName === 'A') {
+                event.preventDefault(); // 阻止默认行为
+                dropdownInput.value = event.target.textContent; // 填入选中的文本
+                dropdown1.style.display = 'none'; // 隐藏一级下拉菜单
+                dropdown2.style.display = 'none'; // 隐藏二级下拉菜单
+            }
+        });
+        // 点击其他地方时隐藏所有下拉菜单
+        window.onclick = function (event) {
+            if (!event.target.matches('.input-field')) {
+                dropdown1.style.display = 'none';
+                dropdown2.style.display = 'none';
+            }
+        };
+
+        function updateSubcategories(selectedCategory) {
+            const subcategories = subcategoriesByCategory[selectedCategory] || [];
+            // 清空二级分类下拉菜单
+            dropdown2.innerHTML = '';
+            subcategories.forEach(function (subcategory) {
+                // 创建新的 li 元素并添加到下拉菜单中
+                const link1 = document.createElement('a');
+                link1.href = '#';
+                link1.textContent = subcategory;
+                dropdown2.appendChild(link1);
+            });
+        }
+
+        //检查输入框中的值是否在subcategoriesByCategory字典中的值里
+        // 监听输入框的变化
+        dropdownInput.addEventListener('input', function () {
+            // 获取输入框的值
+            const inputValue = this.value;
+
+            // 检查输入框的值是否在subcategoriesByCategory字典中的值里
+            let isValid = false;
+            for (const category in subcategoriesByCategory) {
+                if (subcategoriesByCategory[category].includes(inputValue)) {
+                    isValid = true;
+                    break;
+                }
+            }
+            // 如果输入的值不在字典中，弹出警告框提醒用户
+            if (!isValid) {
+                alert('输入的内容必须为下拉菜单中的选项！');
+                this.value = ""; //清除数据为空
+            }
+        });
+    </script>
+    <script>
+        var select_arr = ["dropdownInput", "id_group", "id_mentor", "id_area", "id_demand_priority", "id_system", "id_demand_category", "id_demand_subcategory", "id_investment_direction", "id_isLargeModel", "id_expected_major", "id_edu_bg", "id_data_difficulty"]
+        var input_arr = ["id_system_remark", "dropdownInput", "id_job_content", "id_total_task", "id_per_production", "id_data_difficulty", "id_start_time", "id_end_time", "id_major_add", "id_job_responsibilities", "id_job_requirements", "id_salary"]
+
+        function addNext12MonthsToArray(arr) {
+            const now = new Date();
+            const currentYear = now.getFullYear();
+            const currentMonth = now.getMonth() + 1; // getMonth() 返回的是0-11，加1得到实际月份
+
+            for (let i = 0; i < 12; i++) {
+                let year = currentYear;
+                let month = currentMonth + i;
+
+                // 如果月份超过12，调整年份和月份
+                if (month > 12) {
+                    year++;
+                    month -= 12;
+                }
+
+                // 格式化月份为两位数
+                const formattedMonth = month.toString();
+
+                // 创建id_year_年_月字符串
+                const idString = `id_year_${year}_${formattedMonth}`;
+
+                // 将字符串添加到数组中
+                arr.push(idString);
+            }
+        }
+
+        // 示例：创建一个空数组，并将未来12个月的id字符串添加到该数组中
+        const myArray = [];
+        addNext12MonthsToArray(myArray);
+        // console.log(myArray)
+
+        // 获取页面上所有class为'Month'的元素
+        const monthElements = document.querySelectorAll('.Month');
+
+        // 遍历每个class为'Month'的元素
+        monthElements.forEach(monthElement => {
+            // 获取当前Month元素下的所有input标签
+            const inputs = monthElement.querySelectorAll('input');
+
+            // 遍历每个input标签
+            inputs.forEach(input => {
+                // 检查input的id是否在要保留的数组中
+                if (!myArray.includes(input.id)) {
+                    // 如果不在，则找到包含该input的最近div父元素，并隐藏它
+                    const closestDiv = input.closest('div');
+                    if (closestDiv) {
+                        closestDiv.style.display = 'none';
+                    }
+                }
+            });
+        });
+    
+
+        window.onload = function () {
+            // 获取ID为'id_isRefreshd'的select元素
+            var selectElement = document.getElementById('id_isRefresh');
+            console.log(selectElement)
+
+            function hasOptionWithValue(selectElem, valueToCheck) {
+                for (var i = 0; i < selectElem.options.length; i++) {
+                    if (selectElem.options[i].value === valueToCheck && selectElem.options[i].selected) {
+                        return true;
+                    }
+                }
+                return false;
+            }
+
+            if (hasOptionWithValue(selectElement, '2')) {
+                console.log("存在一个value为'进行中'的option")
+                input_arr.forEach(function (id) {
+                    var inputElement = document.getElementById(id);
+                    if (inputElement) {
+                        inputElement.readOnly = true;
+                    }
+                });
+                select_arr.forEach(function (id) {
+                    var inputElement2 = document.getElementById(id);
+                    if (inputElement2) {
+                        inputElement2.disabled = true;
+                    }
+                });
+
+            } else {
+                console.log("不存在value为'待生效'的option");
+                input_arr.forEach(function (id) {
+                    var inputElement = document.getElementById(id);
+                    if (inputElement) {
+                        inputElement.readOnly = false;
+                    }
+                });
+                select_arr.forEach(function (id) {
+                    var inputElement2 = document.getElementById(id);
+                    if (inputElement2) {
+                        inputElement2.disabled = false;
+                    }
+                });
+
+            }
+            //页面加载时检查select的初始值，并设置input的显示状态
+            toggleInputVisibility();
+        };
+
+        document.getElementById('myForm').addEventListener('submit', function (event) {
+            // 遍历 ID 数组
+            select_arr.forEach(function (id) {
+                // 获取对应的 select 元素
+                var selectElement = document.getElementById(id);
+                // 检查元素是否存在，然后移除 disabled 属性
+                if (selectElement) {
+                    selectElement.disabled = false;
+                }
+            });
+        });
+
+
+        // 监听select的change事件，当用户改变选择时调用函数
+        selectElement2.addEventListener('change', toggleInputVisibility);
+
+    </script>
+    <script>
+           // 当选择PS时，显示textarea，并检查输入字数是否在30到200之间，否则隐藏textarea，删除了上面的一些代码
+        // 获取select和textarea元素
+        const selectElement = document.getElementById('id_system');
+        const textareaElement = document.getElementById('id_system_remark');
+        
+        // 函数用于控制textarea的显示或隐藏
+        function toggleTextareaVisibility() {
+            if (selectElement.value ===  "1") {
+                textareaElement.style.display = 'block'; // 显示textarea
+            } else {
+                textareaElement.style.display = 'none'; // 隐藏textarea
+            }
+        }
+        
+// 函数用于检查textarea输入长度
+function checkInputLength(event) {
+    var length = textareaElement.value.length;
+    if (selectElement.value ===  "1") {
+    if (length < 30 || length > 200) {
+        alert('PS原因输入字数必须在30到200之间！');
+        textareaElement.value = textareaElement.value.substring(0, 200); // 限制最大长度为200
+        event.preventDefault(); // 阻止表单提交
+        return false;
+    }
+    else{
+    return true;}}
+    else{
+        return true;
+    }
+}
+    // 绑定事件
+selectElement.addEventListener('change', toggleTextareaVisibility);
+textareaElement.addEventListener('submit', checkInputLength);
+document.addEventListener('submit', checkInputLength);
+
+// 页面加载完成后，初始化显示状态
+document.addEventListener('DOMContentLoaded', toggleTextareaVisibility);
+        /*
+        document.addEventListener('DOMContentLoaded', function() {
+            selectElement.addEventListener('change', toggleTextareaVisibility);
+        
+            var submitBtn = document.querySelector('.submit');
+        
+            toggleTextareaVisibility();
+            if (selectElement.value === "1") {
+                submitBtn.addEventListener('click', checkInputLength);
+            } else {
+                submitBtn.removeEventListener('click', checkInputLength);
+            }
+        });
+        */
+        </script>
+    <script src="{% static 'wms/bootstrap5/js/requirement_add7.js' %}"></script>
+{% endblock %}
+
+
+
+
+
+

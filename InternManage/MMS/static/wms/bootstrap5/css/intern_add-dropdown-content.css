@@ -1,0 +1,33 @@
+a{
+    text-decoration: none; /* 去除下划线 */
+    color:inherit;
+}
+.dropdown {
+    position: relative;
+    display: inline-block;
+    margin-right: 10px; /* 添加间距 */
+}
+.dropdown-content {
+    display: none; /* 默认隐藏 */
+    position: absolute;
+    top:100%;
+    left:0;
+    background-color: #f9f9f9;
+    min-width: 150px; /* 设置下拉菜单宽度 */
+    height: 150px; /* 固定最大高度 */
+    overflow-y: auto; /* 超出时显示垂直滚动条 */
+    border: #ccc; /* 边框样式 */
+    z-index: 1;
+    text-align: center; /* 文本居中 */
+
+}
+.dropdown-content a {
+    color: black; /* 链接颜色 */
+    padding: 12px 16px; /* 链接内边距 */
+    text-decoration: none; /* 去掉下划线 */
+    display: block; /* 使链接占满一行 */
+}
+
+.dropdown-content a:hover {
+    background-color: #f1f1f1; /* 悬停时的颜色 */
+}

@@ -1,0 +1,727 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}
+    {% if form.instance.pk %}编辑实习生{% else %}新增实习生{% endif %}
+{% endblock %}
+
+{% block style %}
+<!--    <link rel="stylesheet" href="{% static 'wms/bootstrap5/css/intern_add-dropdown-content.css' %}">-->
+<!--    <link rel="stylesheet" href="{% static 'wms/bootstrap5/css/intern_add2.css' %}">-->
+
+    <style>
+        /* =======================================================
+           现代化表单 UI 重构 (精修版)
+           ======================================================= */
+        :root {
+            --primary-color: #4F46E5;
+            --primary-hover: #4338CA;
+            --bg-color: #F8FAFC;
+            --card-bg: #FFFFFF;
+            --border-color: #E2E8F0;
+            --border-hover: #94A3B8;
+            --text-main: #1E293B;
+            --text-muted: #64748B;
+            --danger-color: #EF4444;
+        }
+
+        body {
+            background-color: var(--bg-color);
+        }
+
+        .con2 {
+            max-width: 1000px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .page-title {
+            text-align: center;
+            color: var(--text-main);
+            font-weight: 600;
+            margin-bottom: 30px;
+            font-size: 24px;
+            letter-spacing: 0.5px;
+        }
+
+        /* ================= 卡片区块 ================= */
+        .section-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+            border: 1px solid var(--border-color);
+            padding: 32px;
+            margin-bottom: 24px;
+            transition: box-shadow 0.3s ease;
+        }
+
+        .section-card:hover {
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05), 0 4px 6px -4px rgba(0, 0, 0, 0.05);
+        }
+
+        .section-card h2 {
+            font-size: 17px;
+            color: var(--primary-color);
+            border-bottom: 2px solid #EEF2FF;
+            padding-bottom: 12px;
+            margin-top: 0;
+            margin-bottom: 24px;
+            font-weight: 600;
+        }
+
+        /* ================= 栅格布局 ================= */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 24px 20px; /* 上下间距24px，左右间距20px */
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            min-width: 0;
+        }
+
+        /* 占满整行的输入框（如备注、简历文件） */
+        .full-width {
+            grid-column: 1 / -1;
+            width: 100%;
+        }
+
+        /* ================= 标签样式 ================= */
+        .form-group label, .form-label {
+            white-space: nowrap !important;
+            word-break: keep-all !important;
+            display: block !important;
+            width: 100% !important;
+            text-align: left !important;
+            margin-bottom: 2px !important;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-main);
+        }
+
+        /* 必填项红星高亮 (兼容 Django 的 required 标识) */
+        .form-label .asteriskField {
+            color: var(--danger-color);
+            margin-left: 2px;
+        }
+
+        .help-text {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-left: 8px;
+            font-weight: normal;
+        }
+
+        /* ================= 表单控件统一UI ================= */
+        .form-group input[type="text"],
+        .form-group input[type="date"],
+        .form-group input[type="email"],
+        .form-group input[type="number"],
+        .form-group select,
+        .form-group textarea,
+        .dropdown .input-field {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 14px;
+            color: var(--text-main);
+            background-color: #FFFFFF;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+            box-sizing: border-box;
+            line-height: 1.5;
+        }
+
+        .form-group textarea {
+            width: 100% !important;
+            max-width: 100% !important;
+            min-width: 0 !important;
+            box-sizing: border-box !important; /* 严格计算边框 */
+            min-height: 80px !important;
+            resize: vertical !important;
+            display: block !important;         /* 强制作为块级元素 */
+            margin: 0 !important;              /* 清除任何可能导致撑爆的外边距 */
+            padding: 10px 14px !important;     /* 重新规范内边距 */
+        }
+
+        /* 悬停与聚焦状态 (交互感拉满) */
+        .form-group input:hover:not(:disabled),
+        .form-group select:hover:not(:disabled),
+        .form-group textarea:hover:not(:disabled),
+        .dropdown .input-field:hover:not(:disabled) {
+            border-color: var(--border-hover);
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus,
+        .dropdown .input-field:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+        }
+
+        /* 禁用状态 */
+        .form-group input:disabled,
+        .form-group select:disabled,
+        .form-group textarea:disabled {
+            background-color: #F1F5F9;
+            color: #94A3B8;
+            cursor: not-allowed;
+            border-color: #E2E8F0;
+        }
+
+        /* ================= 文件上传按钮专属美化 ================= */
+        .form-group input[type="file"] {
+            padding: 8px 12px;
+            background-color: #F8FAFC;
+            cursor: pointer;
+            color: var(--text-muted);
+        }
+        .form-group input[type="text"],
+        .form-group input[type="date"],
+        .form-group input[type="email"],
+        .form-group input[type="number"],
+        .form-group select,
+        .dropdown .input-field {
+            text-align: left !important;        /* 让输入框文字居中 */
+            text-align-last: left !important;   /* 让下拉框选中后的文字也居中 */
+        }
+
+        .form-group input[type="file"]::file-selector-button {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 6px 14px;
+            margin-right: 12px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: background-color 0.2s;
+        }
+
+        .form-group input[type="file"]::file-selector-button:hover {
+            background-color: var(--primary-hover);
+        }
+
+        /* ================= 极简版简历文件上传框 ================= */
+/* ================= 简历文件上传框 (修复回显问题) ================= */
+        .file-upload-wrapper {
+            text-align: left !important;
+            background-color: #F8FAFC;
+            border: 1px dashed #CBD5E1;
+            border-radius: 6px;
+            padding: 12px 16px;
+            margin-top: 4px;
+
+            /* 隐藏 Django 自带的纯文本（"目前:"、"修改:"） */
+            font-size: 0 !important;
+            color: transparent !important;
+        }
+
+        /* 隐藏清除复选框和它自带的文字 */
+        .file-upload-wrapper input[type="checkbox"],
+        .file-upload-wrapper label {
+            display: none !important;
+        }
+
+        /* 🌟 核心修复：把已存在的文件链接美化成一个小卡片显示出来 */
+        .file-upload-wrapper a {
+            display: inline-block !important; /* 取消隐藏 */
+            font-size: 13px !important;       /* 恢复字体大小 */
+            color: var(--primary-color) !important;
+            background-color: #EEF2FF;
+            padding: 6px 12px;
+            border-radius: 4px;
+            margin-bottom: 12px;              /* 和下方的上传按钮隔开 */
+            text-decoration: none;
+            font-weight: 500;
+            border: 1px solid #C7D2FE;
+        }
+
+        /* 给已有文件前面加个小提示文字 */
+        .file-upload-wrapper a::before {
+            content: "📄 已存简历：";
+            color: var(--text-muted);
+            font-weight: normal;
+        }
+
+        .file-upload-wrapper a:hover {
+            background-color: #E0E7FF;
+        }
+
+        /* 选择文件输入框 */
+        .file-upload-wrapper input[type="file"] {
+            display: block;
+            width: 100%;
+            font-size: 14px !important;
+            color: var(--text-main) !important;
+            text-align: left !important;
+            padding: 0;
+            border: none;
+            background: transparent;
+            margin-top: 0;
+        }
+
+        /* 按钮美化 */
+        .file-upload-wrapper input[type="file"]::file-selector-button {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 6px 14px;
+            margin-right: 12px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: background-color 0.2s;
+        }
+
+        .file-upload-wrapper input[type="file"]::file-selector-button:hover {
+            background-color: var(--primary-hover);
+        }
+
+
+        /* ================= 特殊布局组件 ================= */
+        /* 需求单与过滤框 */
+        .requirement-group {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+        .requirement-group select { flex: 2; }
+        .requirement-group input { flex: 1; min-width: 140px; }
+
+        /* 针对下拉菜单组件的样式微调 */
+        .form-group .dropdown { position: relative; width: 100%; }
+        /* ================= 底部提交按钮区 ================= */
+        .form-actions {
+            text-align: right;
+            margin-top: 30px;
+            margin-bottom: 60px;
+        }
+
+        .btn-submit {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 12px 36px;
+            font-size: 16px;
+            font-weight: 500;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 6px -1px rgba(79, 70, 229, 0.25);
+        }
+
+        .btn-submit:hover:not(:disabled) {
+            background-color: var(--primary-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 8px -1px rgba(79, 70, 229, 0.3);
+        }
+
+        .btn-submit:disabled {
+            background-color: #94A3B8;
+            box-shadow: none;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* ================= 移动端/窄屏适配 ================= */
+        @media (max-width: 768px) {
+            .con2 {
+                padding: 0 12px;
+                margin: 20px auto;
+            }
+            .section-card {
+                padding: 20px;
+            }
+            .form-grid {
+                grid-template-columns: 1fr; /* 小屏幕强制变为单列模式 */
+            }
+            .requirement-group {
+                flex-direction: column; /* 需求单和过滤框上下排列 */
+            }
+            .requirement-group input, .requirement-group select {
+                width: 100%;
+            }
+            .form-actions {
+                text-align: center; /* 按钮在移动端居中 */
+            }
+            .btn-submit {
+                width: 100%; /* 按钮在移动端占满全宽，更易点击 */
+            }
+        }
+
+    </style>
+{% endblock %}
+
+{% block content %}
+    <div class="container con2">
+        <h2 class="page-title">{% if form.instance.pk %}编辑实习生资料{% else %}新增实习生入档{% endif %}</h2>
+
+        <form action="" method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            <div class="section-card">
+                <h2>基本信息</h2>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="id_name" class="form-label">姓名</label>
+                        {{ form.name }}
+                    </div>
+                    <div class="form-group">
+                        <label for="id_gender" class="form-label">性别</label>
+                        {{ form.gender }}
+                    </div>
+                    <div class="form-group">
+                        <label for="id_source" class="form-label">来源</label>
+                        {{ form.source }}
+                    </div>
+                    <div class="form-group">
+                        <label for="id_stu_home" class="form-label">户籍地</label>
+                        {{ form.stu_home }}
+                    </div>
+                    <div class="form-group">
+                        <label for="id_phone_number" class="form-label">电话</label>
+                        {{ form.phone_number }}
+                    </div>
+                    <div class="form-group">
+                        <label for="id_email" class="form-label">邮箱</label>
+                        {{ form.email }}
+                    </div>
+                    <div class="form-group">
+                        <label for="id_enter_time" class="form-label">入职时间</label>
+                        {% if form.instance.pk %}
+                            <input type="date" name="enter_time" value="{{ enter_time }}" required id="id_enter_time">
+                        {% else %}
+                            {{ form.enter_time }}
+                        {% endif %}
+                    </div>
+                    <div class="form-group">
+                        <label for="id_exit_time" class="form-label">离职时间</label>
+                        {% if form.instance.pk %}
+                            <input type="date" name="exit_time" value="{{ exit_time }}" required id="id_exit_time">
+                        {% else %}
+                            {{ form.exit_time }}
+                        {% endif %}
+                    </div>
+                    <div class="form-group">
+                        <label for="id_attendance_days" class="form-label">一周出勤天数</label>
+                        {{ form.attendance_days }}
+                    </div>
+                    <div class="form-group">
+                        <label for="id_is_accommodation" class="form-label">是否住宿</label>
+                        {{ form.is_accommodation }}
+                    </div>
+                </div>
+            </div>
+
+            <div class="section-card">
+                <h2>教育信息</h2>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="id_school" class="form-label">学校</label>
+                        {{ form.school }}
+                    </div>
+                    <div class="form-group">
+                        <label for="id_major" class="form-label">专业</label>
+                        {{ form.major }}
+                    </div>
+                    <div class="form-group">
+                        <label for="id_edu_bg" class="form-label">学历</label>
+                        {{ form.edu_bg }}
+                    </div>
+                    <div class="form-group">
+                        <label for="id_grade" class="form-label">年级</label>
+                        {{ form.grade }}
+                    </div>
+                    <div class="form-group">
+                        <label for="id_school_area" class="form-label">学校地区</label>
+                        {{ form.school_area }}
+                    </div>
+                    <div class="form-group">
+                        <label for="id_graduation_time" class="form-label">毕业时间</label>
+                        {% if form.instance.pk %}
+                            <input type="date" name="graduation_time" value="{{ graduation_time }}" required id="id_graduation_time">
+                        {% else %}
+                            {{ form.graduation_time }}
+                        {% endif %}
+                    </div>
+                    <div class="form-group full-width">
+                        <label for="id_link" class="form-label">
+                            简历文件 <span class="help-text">(支持格式: pdf, jpg, docx, doc)</span>
+                        </label>
+                        <div class="file-upload-wrapper">
+                            {{ form.link }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section-card">
+                <h2>岗位信息</h2>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="id_stu_group" class="form-label">组别</label>
+                        {{ form.stu_group }}
+                    </div>
+                    <div class="form-group">
+                        <label for="id_stu_area" class="form-label">地区</label>
+                        {{ form.stu_area }}
+                    </div>
+                    <div class="form-group">
+                        <label for="dropdownInput" class="form-label">模块</label>
+                        <div class="dropdown">
+                            {{ form.station }}
+                            <div class="dropdown-content" id="myDropdown1" style="display: none;">
+                                {% for key,values in category_module_dic.items %}
+                                    <a href="#" data-dropdown="1">{{ key }}</a>
+                                {% endfor %}
+                            </div>
+                            <div class="dropdown-content" id="myDropdown2" style="left: 149px; display: none;">
+                                </div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="id_mentor" class="form-label">导师</label>
+                        {{ form.mentor }}
+                    </div>
+                    <div class="form-group">
+                        <label for="id_system" class="form-label">系统</label>
+                        {{ form.system }}
+                    </div>
+                    <div class="form-group">
+                        <label for="id_number" class="form-label">工号</label>
+                        {{ form.number }}
+                    </div>
+                    <div class="form-group" style="grid-column: span 2;">
+                        <label for="mentorFilter" class="form-label">需求单</label>
+                        <div class="requirement-group">
+                            {{ form.requirement }}
+                            <input type="text" id="mentorFilter" placeholder="输入导师姓名过滤...">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="id_status" class="form-label">状态</label>
+                        {{ form.status }}
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label for="id_text_more" class="form-label">备注</label>
+                        {{ form.text_more }}
+                    </div>
+                    <div class="form-group full-width" id="resignRemarkContainer" style="display: none;">
+                        <label for="id_resign_remark" class="form-label" style="color: var(--danger-color);">离职评价 <span class="help-text">(必填，字数要求 ≥ 10)</span></label>
+                        {{ form.resign_remark }}
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn-submit" id="submitBtn">
+                    {% if form.instance.pk %}保存更改{% else %}确认添加实习生{% endif %}
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        // 一级分类和二级分类的对应关系
+        const subcategoriesByCategory =
+            {
+                {% for key,values in category_module_dic.items %}
+                    "{{ key }}": [{% for value in values %}
+                        "{{ value }}",
+                    {% endfor %}],
+                {% endfor %}
+            };
+        const dropdownInput = document.getElementById('dropdownInput') || document.querySelector('.dropdown input'); // 兼容
+        const dropdown1 = document.getElementById('myDropdown1');
+        const dropdown2 = document.getElementById('myDropdown2');
+
+        if (dropdownInput) {
+            updateSubcategories('语种类');
+
+            dropdownInput.onclick = function () {
+                dropdown1.style.display = 'block';
+                dropdown2.style.display = 'block';
+            };
+
+            dropdown1.addEventListener('click', function (event) {
+                event.stopPropagation();
+                if (event.target.tagName === 'A') {
+                    event.preventDefault();
+                    const selectedCategory = event.target.textContent;
+                    updateSubcategories(selectedCategory);
+                }
+            });
+
+            dropdown2.addEventListener('click', function (event) {
+                if (event.target.tagName === 'A') {
+                    event.preventDefault();
+                    dropdownInput.value = event.target.textContent;
+                    dropdown1.style.display = 'none';
+                    dropdown2.style.display = 'none';
+                }
+            });
+
+            window.onclick = function (event) {
+                if (!event.target.matches('.input-field') && !event.target.matches('.dropdown input')) {
+                    if(dropdown1) dropdown1.style.display = 'none';
+                    if(dropdown2) dropdown2.style.display = 'none';
+                }
+            };
+
+            dropdownInput.addEventListener('input', function () {
+                const inputValue = this.value;
+                let isValid = false;
+                for (const category in subcategoriesByCategory) {
+                    if (subcategoriesByCategory[category].includes(inputValue)) {
+                        isValid = true;
+                        break;
+                    }
+                }
+                if (!isValid && inputValue !== "") {
+                    alert('输入的内容必须为下拉菜单中的选项！');
+                    this.value = "";
+                }
+            });
+        }
+
+        function updateSubcategories(selectedCategory) {
+            const subcategories = subcategoriesByCategory[selectedCategory] || [];
+            if(dropdown2){
+                dropdown2.innerHTML = '';
+                subcategories.forEach(function (subcategory) {
+                    const link1 = document.createElement('a');
+                    link1.href = '#';
+                    link1.textContent = subcategory;
+                    dropdown2.appendChild(link1);
+                });
+            }
+        }
+
+        // 按钮禁止提交与离职评价逻辑
+        var textArea = document.getElementById('id_resign_remark');
+        var submitBtn = document.getElementById('submitBtn');
+        var statusSelect = document.getElementById("id_status");
+        var containerDiv = document.getElementById('resignRemarkContainer');
+
+        if(statusSelect && containerDiv) {
+            window.onload = function () {
+                if (statusSelect.value === "11") {
+                    containerDiv.style.display = 'block';
+                }
+            };
+
+            statusSelect.addEventListener("change", function () {
+                if (statusSelect.value === "11") {
+                   containerDiv.style.display = 'block';
+                   if (textArea && textArea.value.length < 10) {
+                        submitBtn.disabled = true;
+                    } else {
+                        submitBtn.disabled = false;
+                    }
+               } else {
+                    containerDiv.style.display = 'none';
+                    submitBtn.disabled = false;
+               }
+            });
+        }
+
+        if(textArea && submitBtn){
+            textArea.addEventListener('input', function () {
+                if (statusSelect.value === "11") {
+                    if (textArea.value.length < 10) {
+                        submitBtn.disabled = true;
+                    } else {
+                        submitBtn.disabled = false;
+                    }
+                }
+            });
+        }
+
+        // 电话与邮箱格式检查
+        document.addEventListener("DOMContentLoaded", function () {
+            const emailInput = document.getElementById("id_email");
+            if(emailInput){
+                emailInput.addEventListener("blur", function () {
+                    const emailValue = emailInput.value;
+                    const emailPattern = /^[^@]+@[^@]+\.[^@]+$/;
+                    if (emailValue && !emailPattern.test(emailValue)) {
+                        alert("邮箱格式不正确，请重新输入！");
+                    }
+                });
+            }
+
+            const phoneInput = document.getElementById("id_phone_number");
+            if(phoneInput){
+                phoneInput.addEventListener("blur", function () {
+                    const phoneValue = phoneInput.value;
+                    const phonePattern = /^\d{11}$/;
+                    if (phoneValue && !phonePattern.test(phoneValue)) {
+                        alert("电话号码格式不正确，请重新输入！");
+                    }
+                });
+            }
+        });
+
+        // 权限控制
+        {% if not user.is_superuser %}
+            var idsToDisable = ["id_name", "id_edu_bg", "id_gender", "id_source", "id_stu_home", "id_phone_number", "id_email", "id_school", "id_major", "id_text_more", "id_attendance_days", "id_stu_group", "id_stu_area", "dropdownInput", "id_mentor", "id_system", "id_number", "id_grade", "id_school_area", "id_graduation_time", "id_link", "link-clear_id"];
+            idsToDisable.forEach(function (id) {
+                var inputElement = document.getElementById(id);
+                if (inputElement) {
+                    inputElement.disabled = true;
+                }
+            });
+            var selectElem = document.getElementById('id_status');
+            if(selectElem){
+                for (var i = 0; i < selectElem.options.length; i++) {
+                    var option = selectElem.options[i];
+                    if (option.value !== '10' && option.value !== '11') {
+                        option.hidden = true;
+                    }
+                }
+            }
+        {% endif %}
+    </script>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        setTimeout(function(){
+            const filterInput = document.getElementById('mentorFilter');
+            const requirementSelect = document.getElementById('{{ form.requirement.id_for_label }}');
+
+            if (!requirementSelect || !filterInput) return;
+
+            const originalOptions = Array.from(requirementSelect.options);
+
+            filterInput.addEventListener('input', function() {
+                const filterText = this.value.trim().toLowerCase();
+                requirementSelect.innerHTML = '';
+
+                if (filterText) {
+                    originalOptions.forEach(option => {
+                        if (option.text.toLowerCase().includes(filterText)) {
+                            requirementSelect.appendChild(option);
+                        }
+                    });
+                    if (requirementSelect.options.length === 0) {
+                        const noMatchOption = document.createElement('option');
+                        noMatchOption.value = '';
+                        noMatchOption.textContent = `无匹配"${filterText}"的需求单`;
+                        noMatchOption.disabled = true;
+                        requirementSelect.appendChild(noMatchOption);
+                    }
+                } else {
+                    originalOptions.forEach(option => requirementSelect.appendChild(option));
+                }
+            });
+        }, 100)
+    });
+    </script>
+{% endblock %}

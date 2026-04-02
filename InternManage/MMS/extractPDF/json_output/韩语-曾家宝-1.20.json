@@ -1,0 +1,20 @@
+{
+    "contact_token": {
+        "name": "",
+        "gender": "",
+        "id_card": "",
+        "birthday": "",
+        "experience": "",
+        "current_place": "",
+        "native_place": "",
+        "phone_number": "",
+        "QQ": "",
+        "email": "",
+        "home_phone_number": ""
+    },
+    "education_token": [],
+    "work_token": [],
+    "project_token": [],
+    "campus_token": [],
+    "other_token": []
+}

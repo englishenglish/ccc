@@ -1,0 +1,564 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+<style>
+  :root {
+    --chat-primary: #1a73e8;
+    --chat-primary-hover: #1557b0;
+    --chat-bg: #ffffff;
+    --chat-border: #eef0f4;
+    --text-main: #1f2329;
+    --text-muted: #8f959e;
+    --user-bubble: #f2f3f5;
+    --agent-bubble: #ffffff;
+    --sidebar-bg: #f9f9fa;
+    --sidebar-hover: #eff0f3;
+    --sidebar-active: #e4e6eb;
+  }
+
+  .container.con1 { max-width: 100% !important; margin: 0 !important; padding: 0 !important; }
+  body { background-color: #fff !important; min-height: 100vh; margin: 0; padding: 0; }
+
+  .chat-wrapper {
+    background-color: transparent;
+    height: calc(100vh - 60px);
+    display: flex;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  }
+
+  #app { width: 100%; height: 100%; display: flex; flex-direction: row; background: #fff; overflow: hidden; }
+
+  /* === 左侧栏 === */
+  .sidebar {
+    width: 260px; background-color: var(--sidebar-bg); border-right: 1px solid var(--chat-border);
+    display: flex; flex-direction: column; padding: 16px 12px; flex-shrink: 0;
+  }
+
+  .new-chat-btn {
+    display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%;
+    padding: 10px 0; background: #fff; border: 1px solid #dcdfe6;
+    border-radius: 999px;
+    color: var(--text-main); font-size: 0.95rem; font-weight: 500;
+    cursor: pointer; transition: all 0.2s; margin-bottom: 24px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.02);
+  }
+  .new-chat-btn:hover { border-color: var(--chat-primary); color: var(--chat-primary); background: #f8fbff; }
+
+  .session-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; padding-right: 4px; }
+  .session-list::-webkit-scrollbar { width: 4px; }
+  .session-list::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 4px; }
+
+  .time-group-title {
+    font-size: 0.75rem; color: var(--text-muted); font-weight: 500;
+    margin: 16px 0 6px 12px; letter-spacing: 0.5px;
+  }
+
+  .session-item {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 12px; border-radius: 8px; cursor: pointer;
+    color: var(--text-main); font-size: 0.9rem; transition: background 0.2s;
+    position: relative; height: 42px; box-sizing: border-box;
+  }
+  .session-item:hover { background-color: var(--sidebar-hover); }
+  .session-item.active { background-color: var(--sidebar-active); font-weight: 500;}
+
+  .session-title-wrap { display: flex; align-items: center; gap: 8px; overflow: hidden; flex: 1; }
+  .session-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; text-align: left; }
+
+  .session-actions {
+    display: none; align-items: center; gap: 2px;
+    background: linear-gradient(90deg, transparent, var(--sidebar-hover) 20%);
+    padding-left: 12px; position: absolute; right: 4px; height: 100%;
+  }
+  .session-item.active .session-actions { background: linear-gradient(90deg, transparent, var(--sidebar-active) 20%); }
+  .session-item:hover .session-actions { display: flex; }
+
+  .action-btn { background: transparent; border: none; color: var(--text-muted); cursor: pointer; padding: 6px; border-radius: 6px; display: flex; align-items: center; justify-content: center; }
+  .action-btn:hover { color: var(--chat-primary); background: #e0e7ff; }
+  .action-btn.delete:hover { color: #ef4444; background: #fee2e2; }
+
+  /* === 右侧主聊天区 === */
+  .chat-main { flex: 1; display: flex; flex-direction: column; min-width: 0; background: var(--chat-bg); }
+  .chat-header { padding: 16px 24px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--chat-border); background: rgba(255, 255, 255, 0.9); z-index: 10; }
+  .chat-header h1 { font-size: 1.1rem; font-weight: 600; color: var(--text-main); margin: 0; display: flex; align-items: center; gap: 8px;}
+
+  .chat-history { flex: 1; overflow-y: auto; padding: 24px 10%; scroll-behavior: smooth; }
+  .chat-history::-webkit-scrollbar { width: 6px; }
+  .chat-history::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+
+  /* 消息气泡排版 */
+  .message-row { display: flex; gap: 16px; margin-bottom: 32px; }
+  .message-row.user { flex-direction: row-reverse; }
+  .avatar { width: 32px; height: 32px; display: flex; justify-content: center; align-items: center; border-radius: 50%; font-size: 1rem; flex-shrink: 0; }
+  .message-row.user .avatar { background: var(--chat-primary); color: white; }
+  .message-row.agent .avatar { background: #1a73e8; color: white; }
+  .message-bubble { padding: 14px 20px; border-radius: 12px; max-width: 80%; line-height: 1.6; color: var(--text-main); font-size: 0.95rem; text-align: left; }
+  .message-row.user .message-bubble { background-color: var(--user-bubble); border-top-right-radius: 2px; }
+  .message-row.agent .message-bubble { background-color: var(--agent-bubble); box-shadow: 0 4px 12px -2px rgba(0,0,0,0.05); border: 1px solid var(--chat-border); border-top-left-radius: 2px; }
+
+  .markdown-body { text-align: left; }
+  .markdown-body p { margin-top: 0; margin-bottom: 12px; }
+  .markdown-body ul, .markdown-body ol { padding-left: 24px; margin-top: 8px; margin-bottom: 12px; }
+  .markdown-body *:last-child { margin-bottom: 0; }
+
+  /* SQL及表格 */
+  .sql-block { margin-top: 16px; background: #f8f9fa; border: 1px solid var(--chat-border); border-radius: 8px; overflow: hidden; }
+  .sql-header { background: #f1f3f5; color: var(--text-muted); padding: 8px 16px; font-size: 0.75rem; display: flex; align-items: center; gap: 6px; border-bottom: 1px solid var(--chat-border);}
+  .sql-block pre { margin: 0; padding: 16px; color: #24292e; overflow-x: auto; font-size: 0.85rem; font-family: 'Fira Code', Consolas, monospace;}
+
+  .data-table-wrapper { margin-top: 16px; overflow-x: auto; border: 1px solid var(--chat-border); border-radius: 8px; }
+  .data-table-wrapper table { width: 100%; border-collapse: collapse; font-size: 0.85rem; background: #fff;}
+  .data-table-wrapper th, .data-table-wrapper td { border-bottom: 1px solid var(--chat-border); padding: 10px 16px; text-align: left; white-space: nowrap;}
+  .data-table-wrapper th { background-color: #f8f9fa; font-weight: 600; color: var(--text-main); }
+  .data-table-wrapper tbody tr:hover { background-color: #f1f5f9; }
+
+  .btn-download { background-color: #fff; color: var(--text-main); border: 1px solid #dcdfe6; padding: 8px 16px; border-radius: 6px; cursor: pointer; margin-top: 16px; display: inline-flex; align-items: center; gap: 8px; font-size: 0.85rem; transition: all 0.2s;}
+  .btn-download:hover { background-color: #f8f9fa; border-color: var(--chat-primary); color: var(--chat-primary); }
+
+  /* === 底部输入区域 === */
+  .input-area { padding: 20px 10%; background: var(--chat-bg); }
+  .input-wrapper { background: #fff; border-radius: 24px; display: flex; align-items: center; padding: 6px 6px 6px 20px; border: 1px solid var(--chat-border); box-shadow: 0 4px 16px rgba(0,0,0,0.06); transition: all 0.2s; }
+  .input-wrapper:focus-within { border-color: var(--chat-primary); box-shadow: 0 0 0 3px rgba(26, 115, 232, 0.1); }
+  .input-wrapper input { border: none; outline: none; flex: 1; font-size: 0.95rem; background: transparent; }
+
+  /* 🎙️ 语音按钮样式 */
+  .mic-btn { background: transparent; color: var(--text-muted); border: none; width: 36px; height: 36px; border-radius: 50%; display: flex; justify-content: center; align-items: center; cursor: pointer; transition: 0.2s; margin-right: 4px;}
+  .mic-btn:hover { color: var(--chat-primary); background: #f0f4f9; }
+  .mic-btn.recording { color: #ef4444; background: #fee2e2; animation: mic-pulse 1.5s infinite; }
+
+  @keyframes mic-pulse {
+    0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4); }
+    70% { box-shadow: 0 0 0 6px rgba(239, 68, 68, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+  }
+
+  .send-btn { background: var(--chat-primary); color: white; border: none; width: 36px; height: 36px; border-radius: 50%; display: flex; justify-content: center; align-items: center; cursor: pointer; transition: 0.2s;}
+  .send-btn:hover:not(:disabled) { background: var(--chat-primary-hover); }
+  .send-btn:disabled { background: #e5e7eb; color: #a1a1aa; cursor: not-allowed; }
+
+  .loading-indicator { display: flex; gap: 6px; margin-bottom: 24px; margin-left: 48px; padding: 12px 18px; background: #fff; border-radius: 12px; width: fit-content; border: 1px solid var(--chat-border); }
+  .dot { width: 6px; height: 6px; background: var(--text-muted); border-radius: 50%; animation: bounce 1.4s infinite ease-in-out both; }
+  .dot:nth-child(1) { animation-delay: -0.32s; }
+  .dot:nth-child(2) { animation-delay: -0.16s; }
+  @keyframes bounce { 0%, 80%, 100% { transform: scale(0); } 40% { transform: scale(1); } }
+</style>
+
+<div class="chat-wrapper">
+  <div id="app">
+    {% verbatim %}
+    <aside class="sidebar">
+      <button class="new-chat-btn" @click="createNewSession">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16">
+          <path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4z"/>
+        </svg>
+        开启新对话
+      </button>
+
+      <div class="session-list">
+        <template v-for="(group, groupName) in groupedSessions" :key="groupName">
+          <div class="time-group-title" v-if="group.items.length > 0">{{ group.label }}</div>
+
+          <div v-for="session in group.items" :key="session.id"
+               :class="['session-item', { active: currentSessionId === session.id }]"
+               @click="selectSession(session.id)">
+
+            <div class="session-title-wrap">
+              <span class="session-title" :title="session.title">{{ session.title }}</span>
+            </div>
+
+            <div class="session-actions">
+              <button class="action-btn" @click.stop="renameSession(session.id)" title="重命名">
+                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor" viewBox="0 0 16 16">
+                  <path d="M12.146.146a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1 0 .708l-10 10a.5.5 0 0 1-.168.11l-5 2a.5.5 0 0 1-.65-.65l2-5a.5.5 0 0 1 .11-.168l10-10zM11.207 2.5 13.5 4.793 14.793 3.5 12.5 1.207 11.207 2.5zm1.586 3L10.5 3.207 4 9.707V10h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.293l6.5-6.5zm-9.761 5.175-.106.106-1.528 3.821 3.821-1.528.106-.106A.5.5 0 0 1 5 12.5V12h-.5a.5.5 0 0 1-.5-.5V11h-.5a.5.5 0 0 1-.468-.325z"/>
+                </svg>
+              </button>
+              <button class="action-btn delete" @click.stop="deleteSession(session.id)" title="删除对话">
+                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor" viewBox="0 0 16 16">
+                  <path d="M2.5 1a1 1 0 0 0-1 1v1a1 1 0 0 0 1 1H3v9a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2V4h.5a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1H10a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1H2.5zm3 4a.5.5 0 0 1 .5.5v7a.5.5 0 0 1-1 0v-7a.5.5 0 0 1 .5-.5zM8 5a.5.5 0 0 1 .5.5v7a.5.5 0 0 1-1 0v-7A.5.5 0 0 1 8 5zm3 .5v7a.5.5 0 0 1-1 0v-7a.5.5 0 0 1 1 0z"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </template>
+      </div>
+    </aside>
+
+    <main class="chat-main">
+      <header class="chat-header">
+        <h1>
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16" style="color: var(--chat-primary);">
+            <path d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8zm8-6a6 6 0 1 0 0 12A6 6 0 0 0 8 2z"/>
+            <path d="M4.5 7.5a.5.5 0 0 0 0 1h5.793l-2.147 2.146a.5.5 0 0 0 .708.708l3-3a.5.5 0 0 0 0-.708l-3-3a.5.5 0 1 0-.708.708L10.293 7.5H4.5z"/>
+          </svg>
+          InternManage Agent
+        </h1>
+      </header>
+
+      <div class="chat-history" ref="chatContainer">
+        <chat-message
+          v-for="(msg, index) in currentMessages"
+          :key="index"
+          :role="msg.role"
+          :content="msg.content"
+          :sql="msg.sql"
+          :data="msg.data"
+          @download-excel="handleDownloadExcel"
+        ></chat-message>
+
+        <div v-if="isLoading" class="loading-indicator">
+          <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+        </div>
+      </div>
+
+      <div class="input-area">
+        <div class="input-wrapper">
+          <input
+            v-model="inputMessage"
+            @keyup.enter="sendMessage"
+            type="text"
+            :placeholder="isRecording ? '正在聆听，请说话...' : '在这里输入您的数据查询需求...'"
+            :disabled="isLoading"
+          />
+
+          <button class="mic-btn" :class="{ recording: isRecording }" @click="toggleSpeechRecognition" :disabled="isLoading" :title="isRecording ? '停止录音' : '语音输入'">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+              <path d="M5 3a3 3 0 0 1 6 0v5a3 3 0 0 1-6 0V3z"/>
+              <path d="M3.5 6.5A.5.5 0 0 1 4 7v1a4 4 0 0 0 8 0V7a.5.5 0 0 1 1 0v1a5 5 0 0 1-4.5 4.975V15h3a.5.5 0 0 1 0 1h-7a.5.5 0 0 1 0-1h3v-2.025A5 5 0 0 1 3 8V7a.5.5 0 0 1 .5-.5z"/>
+            </svg>
+          </button>
+
+          <button class="send-btn" @click="sendMessage" :disabled="!inputMessage.trim() || isLoading">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+              <path d="M15.854.146a.5.5 0 0 1 .11.54l-5.819 14.547a.75.75 0 0 1-1.329.124l-3.178-4.995L.643 7.184a.75.75 0 0 1 .124-1.33L15.314.037a.5.5 0 0 1 .54.11ZM6.636 10.07l2.761 4.338L14.13 2.576 6.636 10.07Zm6.787-8.201L1.591 6.602l4.339 2.76 7.494-7.493Z"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </main>
+    {% endverbatim %}
+  </div>
+</div>
+
+{% verbatim %}
+<template id="chat-message-template">
+  <div class="message-row" :class="role">
+    <div class="avatar">
+      <span v-if="role === 'user'">👤</span>
+      <span v-else-if="role === 'agent'">✨</span>
+      <span v-else>⚠️</span>
+    </div>
+    <div class="message-bubble">
+
+      <div class="markdown-body" v-html="parsedContent"></div>
+
+      <template v-if="role === 'agent'">
+        <div v-if="sql" class="sql-block">
+          <div class="sql-header">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" viewBox="0 0 16 16"><path d="M8 1.5A7.5 7.5 0 0 0 .5 9H2a6 6 0 0 1 12 0h1.5A7.5 7.5 0 0 0 8 1.5z"/><path d="M8 3.5a5.5 5.5 0 0 0-5.5 5.5H4a4 4 0 0 1 8 0h1.5A5.5 5.5 0 0 0 8 3.5z"/><path d="M8 5.5A3.5 3.5 0 0 0 4.5 9H6a2 2 0 0 1 4 0h1.5A3.5 3.5 0 0 0 8 5.5z"/></svg>
+            Generated SQL
+          </div>
+          <pre><code>{{ sql }}</code></pre>
+        </div>
+        <div v-if="data && data.length > 0" class="data-table-wrapper">
+          <table>
+            <thead>
+              <tr><th v-for="key in Object.keys(data[0])" :key="key">{{ key }}</th></tr>
+            </thead>
+            <tbody>
+              <tr v-for="(row, rIndex) in data" :key="rIndex">
+                <td v-for="(value, key) in row" :key="key">{{ value }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <button v-if="sql" @click="handleDownload" class="btn-download">
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" viewBox="0 0 16 16">
+            <path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5z"/>
+            <path d="M7.646 11.854a.5.5 0 0 0 .708 0l3-3a.5.5 0 0 0-.708-.708L8.5 10.293V1.5a.5.5 0 0 0-1 0v8.793L5.354 8.146a.5.5 0 1 0-.708.708l3 3z"/>
+          </svg>
+          下载 Excel 报表
+        </button>
+      </template>
+    </div>
+  </div>
+</template>
+{% endverbatim %}
+
+<script>
+  const { createApp, ref, computed, nextTick, onMounted } = Vue;
+
+  const ChatMessage = {
+    template: '#chat-message-template',
+    props: ['role', 'content', 'sql', 'data'],
+    emits: ['download-excel'],
+    setup(props, { emit }) {
+      const parsedContent = computed(() => marked.parse(props.content || ''));
+      const handleDownload = () => { if (props.sql) emit('download-excel', props.sql); };
+      return { parsedContent, handleDownload };
+    }
+  };
+
+  const app = createApp({
+    components: { 'chat-message': ChatMessage },
+    setup() {
+      const defaultAgentMessage = {
+        role: 'agent', content: '您好！我是您的智能数据分析助手。您可以直接用自然语言向我提问，我会自动为您检索数据库并生成报表。',
+        sql: null, data: null
+      };
+
+      const sessions = ref([]);
+      const currentSessionId = ref(null);
+      const isHistoryLoading = ref(true);
+
+      const currentSession = computed(() => sessions.value.find(s => s.id === currentSessionId.value) || sessions.value[0] || {});
+      const currentMessages = computed(() => currentSession.value.messages || []);
+
+      const inputMessage = ref('');
+      const isLoading = ref(false);
+      const chatContainer = ref(null);
+
+      // 🎙️ Web Speech API 语音识别逻辑
+      const isRecording = ref(false);
+      let recognition = null;
+
+      const initSpeechRecognition = () => {
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (SpeechRecognition) {
+          recognition = new SpeechRecognition();
+          recognition.continuous = false; // 识别一句后自动停止
+          recognition.interimResults = false; // 只输出最终结果，防止画面闪烁
+          recognition.lang = 'zh-CN'; // 设定为中文
+
+          recognition.onstart = () => {
+            isRecording.value = true;
+          };
+
+          recognition.onresult = (event) => {
+            const transcript = event.results[0][0].transcript;
+            // 将识别到的文本追加到输入框中
+            inputMessage.value = inputMessage.value ? inputMessage.value + transcript : transcript;
+          };
+
+          recognition.onerror = (event) => {
+            console.error("语音识别错误:", event.error);
+            isRecording.value = false;
+            if (event.error === 'not-allowed') {
+              alert('语音权限被拒绝，请在浏览器设置中允许使用麦克风。');
+            }
+          };
+
+          recognition.onend = () => {
+            isRecording.value = false;
+          };
+        }
+      };
+
+      const toggleSpeechRecognition = () => {
+        if (!recognition) {
+          alert('您的浏览器暂不支持语音识别功能，推荐使用最新版 Chrome 或 Edge 浏览器。');
+          return;
+        }
+        if (isRecording.value) {
+          recognition.stop();
+        } else {
+          try {
+            recognition.start();
+          } catch(e) {
+            console.error(e);
+          }
+        }
+      };
+
+      const saveDataToBackend = () => {
+        if (isHistoryLoading.value) return;
+        fetch('/api/chat/sync/', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ sessions: sessions.value })
+        }).catch(err => console.error('同步服务器失败:', err));
+
+        localStorage.setItem('currentSessionId', currentSessionId.value);
+      };
+
+      const scrollToBottom = async () => {
+        await nextTick();
+        if (chatContainer.value) { chatContainer.value.scrollTop = chatContainer.value.scrollHeight; }
+      };
+
+      onMounted(async () => {
+        initSpeechRecognition(); // 挂载时初始化语音模块
+
+        try {
+          const res = await fetch('/api/chat/sync/');
+          const result = await res.json();
+
+          if (result.data && result.data.length > 0) {
+            sessions.value = result.data;
+          } else {
+            sessions.value = [{ id: Date.now(), title: '新对话', updateTime: Date.now(), messages: [{...defaultAgentMessage}] }];
+          }
+        } catch (e) {
+          sessions.value = [{ id: Date.now(), title: '新对话', updateTime: Date.now(), messages: [{...defaultAgentMessage}] }];
+        } finally {
+          const savedId = Number(localStorage.getItem('currentSessionId'));
+          if (savedId && sessions.value.find(s => s.id === savedId)) {
+            currentSessionId.value = savedId;
+          } else if (sessions.value.length > 0) {
+            currentSessionId.value = sessions.value[0].id;
+          }
+          isHistoryLoading.value = false;
+          scrollToBottom();
+        }
+      });
+
+      const groupedSessions = computed(() => {
+        if (sessions.value.length === 0) return {};
+        const groups = {};
+
+        const now = new Date();
+        const todayStr = now.toDateString();
+
+        const yesterday = new Date(now);
+        yesterday.setDate(yesterday.getDate() - 1);
+        const yesterdayStr = yesterday.toDateString();
+
+        const thirtyDaysAgo = new Date(now);
+        thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+
+        const sorted = [...sessions.value].sort((a, b) => b.updateTime - a.updateTime);
+
+        sorted.forEach(s => {
+          const sDate = new Date(s.updateTime || s.id);
+          let groupKey = '';
+          let groupLabel = '';
+
+          if (sDate.toDateString() === todayStr) {
+            groupKey = 'today'; groupLabel = '今天';
+          } else if (sDate.toDateString() === yesterdayStr) {
+            groupKey = 'yesterday'; groupLabel = '昨天';
+          } else if (sDate > thirtyDaysAgo) {
+            groupKey = 'thirtyDays'; groupLabel = '30 天内';
+          } else {
+            const year = sDate.getFullYear();
+            const month = String(sDate.getMonth() + 1).padStart(2, '0');
+            groupKey = `month_${year}_${month}`;
+            groupLabel = `${year}-${month}`;
+          }
+
+          if (!groups[groupKey]) {
+            groups[groupKey] = { label: groupLabel, items: [], order: sDate.getTime() };
+          }
+          groups[groupKey].items.push(s);
+        });
+
+        if (groups['today']) groups['today'].order = Infinity;
+        if (groups['yesterday']) groups['yesterday'].order = Infinity - 1;
+        if (groups['thirtyDays']) groups['thirtyDays'].order = Infinity - 2;
+
+        const sortedGroups = {};
+        Object.keys(groups)
+          .sort((a, b) => groups[b].order - groups[a].order)
+          .forEach(key => { sortedGroups[key] = groups[key]; });
+
+        return sortedGroups;
+      });
+
+      const createNewSession = () => {
+        const newSession = { id: Date.now(), title: '新对话', updateTime: Date.now(), messages: [{...defaultAgentMessage}] };
+        sessions.value.unshift(newSession);
+        currentSessionId.value = newSession.id;
+        inputMessage.value = '';
+        saveDataToBackend();
+        scrollToBottom();
+      };
+
+      const selectSession = (id) => {
+        if (isLoading.value) return;
+        currentSessionId.value = id;
+        saveDataToBackend();
+        scrollToBottom();
+      };
+
+      const deleteSession = (id) => {
+        if (!confirm('确定要删除此对话吗？')) return;
+        sessions.value = sessions.value.filter(s => s.id !== id);
+        if (sessions.value.length === 0) createNewSession();
+        else if (currentSessionId.value === id) currentSessionId.value = sessions.value[0].id;
+        saveDataToBackend();
+      };
+
+      const renameSession = (id) => {
+        const target = sessions.value.find(s => s.id === id);
+        if (!target) return;
+        const newName = prompt('请输入新的对话名称：', target.title);
+        if (newName && newName.trim()) {
+          target.title = newName.trim();
+          saveDataToBackend();
+        }
+      };
+
+      const sendMessage = async () => {
+        const content = inputMessage.value.trim();
+        if (!content || isLoading.value) return;
+
+        if (currentSession.value.title === '新对话') {
+          currentSession.value.title = content.substring(0, 12) + (content.length > 12 ? '...' : '');
+        }
+        currentSession.value.updateTime = Date.now();
+
+        currentMessages.value.push({ role: 'user', content });
+        inputMessage.value = '';
+        isLoading.value = true;
+        saveDataToBackend();
+        scrollToBottom();
+
+        try {
+          const response = await fetch('/api/chat/', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ query: content })
+          });
+          if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+          const result = await response.json();
+
+          currentMessages.value.push({ role: 'agent', content: result.text, sql: result.sql, data: result.data });
+        } catch (error) {
+          currentMessages.value.push({ role: 'error', content: `请求失败: ${error.message}` });
+        } finally {
+          isLoading.value = false;
+          currentSession.value.updateTime = Date.now();
+          saveDataToBackend();
+          scrollToBottom();
+        }
+      };
+
+      const handleDownloadExcel = async (sql) => {
+        try {
+          const response = await fetch('/api/export-excel/', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sql: sql })
+          });
+          if (!response.ok) throw new Error(`下载失败: ${response.status}`);
+          const blob = await response.blob();
+          const url = window.URL.createObjectURL(blob);
+          const link = document.createElement('a'); link.href = url;
+          link.setAttribute('download', 'Data_Insight_Report.xlsx');
+          document.body.appendChild(link); link.click();
+          document.body.removeChild(link); window.URL.revokeObjectURL(url);
+        } catch (error) { alert(`下载出错: ${error.message}`); }
+      };
+
+      return {
+        sessions, currentSessionId, currentMessages, groupedSessions, isHistoryLoading,
+        inputMessage, isLoading, chatContainer,
+        isRecording, toggleSpeechRecognition, // 抛出语音相关变量
+        createNewSession, selectSession, deleteSession, renameSession,
+        sendMessage, handleDownloadExcel
+      };
+    }
+  });
+
+  app.mount('#app');
+</script>
+{% endblock %}

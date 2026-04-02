@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}
+    考勤列表页面
+{% endblock %}
+
+{% block style %}
+    <link rel="stylesheet" href="{% static 'wms/bootstrap5/css/attendance_list_styles.css' %}">
+{% endblock %}
+
+{% block content %}
+    <div class="d-flex justify-content-between">
+        <!-- 添加返回按钮 -->
+        <a class="return-btn btn btn-outline-secondary" style="width:3.8vw; background-color: green; color: white;" href="{% url 'MMS:attendance_list'%}">返回</a>
+    </div>
+
+    <div class="statistics" style="display: flex; justify-content: flex-start; text-align: right">
+        <p>&emsp;&emsp;可参加考勤实习生名单</p>
+    </div>
+
+    <div class="scrollable-table-container">
+        <table class="table" id="someTable">
+            <thead class="table-pr3">
+                <tr>
+                    <th scope="col" style="width: 2vw;">序号</th>
+                    <th scope="col" style="width: 2vw;">姓名</th>
+                    <th scope="col" style="width: 2vw;">状态</th>
+                </tr>
+            </thead>
+            <tbody class="td3">
+                {% for intern in interns_list %}
+                    <tr>
+                        <td>{{ forloop.counter }}</td>
+                        <td>{{ intern.name }}</td>
+                        <td>{{ intern.get_status_display }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        <form method="post">
+            {% csrf_token %}
+            <input type="submit" value="添加考勤" class="btn btn-primary" id="attendce_submit">
+        </form>
+    </div>
+
+    <div>
+        <div class="statistics" style="display: flex; justify-content: flex-start; text-align: right">
+            <p>&emsp;实习生考勤参与-"年月"-信息统计表</p>
+        </div>
+
+        <div class="d-flex justify-content-between">
+            <table class="table">
+                <thead class="table-pr2">
+                    <tr>
+                        <th scope="col" style="width: 4vw;">姓名</th>
+                        {% if max_lengths %}
+                            {% for i in max_lengths %}
+                                <th scope="col" style="width: 4vw;">年-月</th>
+                            {% endfor %}
+                        {% endif %}
+                    </tr>
+                </thead>
+                <tbody class="td2">
+                    {% for user_id, name_year_months in result_dict.items %}
+                        <tr>
+                            {% comment %} 方便查看具体的实习生信息{% endcomment %}
+                            <td><a href="{% url 'MMS:interns_on_job_edit' user_id %}">{{ name_year_months.name }}</a></td>
+                            {% for year, month in name_year_months.periods %}
+                                <td>{{ year }}-{{ month }}</td>
+                            {% endfor %}
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% endblock %}

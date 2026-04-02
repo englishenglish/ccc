@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+
+{% block title %}
+    修改密码
+{% endblock %}
+
+{% block content %}
+    <div class="login-container mt-5">
+        <h2>修改密码</h2>
+        <form method="post" action="">
+            {% csrf_token %}
+            <input type="text" placeholder="账号" required value="{{ user }}" disabled>
+            <input type="password" placeholder="密码" required name="password">
+            <input type="password" placeholder="确认密码" required name="sure_password">
+            <input type="submit" value="修改密码">
+        </form>
+    </div>
+{% endblock %}

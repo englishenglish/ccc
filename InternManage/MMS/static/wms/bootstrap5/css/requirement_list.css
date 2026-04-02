@@ -1,0 +1,305 @@
+.con1 {
+    width: 95%; /* 设置容器宽度为80% */
+    max-width: 2200px;
+    /* margin: 10px auto;  */
+    padding: 1px;
+
+}
+.con1 .d-flex {
+    margin-top: 0.1%;
+}
+.input-group{
+    display: flex;
+    justify-content: flex-end;
+    min-width: 1200px;
+    height: 75px;
+    padding-left: 20px;
+    border-radius: 5px;
+    /* box-shadow: 0 2px 4px rgba(0,0,0,0.1); */
+    font-size: 100%;
+}
+/* 需求添加 */
+.form-group-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between; /* 两端对齐 */
+}
+.form-group-row .form-label {
+    margin-right: 5%; /* 标签和下拉框之间的间距 */
+    font-size: 85%; /* 设置标签字体大小 */
+}
+.form-group .form-control{
+    font-size: 85%;
+    text-align: center;
+    width: 9.5vw;
+    padding: 5%;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+}
+.form-group .form-select {
+    width: 9.5vw; /* 设置下拉框宽度 */
+    padding: 5%;
+    font-size: 85%; /* 设置下拉框字体大小 */
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    text-align: center;
+}
+.form-group {
+    flex-grow: 1; /* 让每个表单组占据剩余空间 */
+    margin-right: 10px; /* 增加表单组之间的间距 */
+}
+
+ .btn-group{
+    display: flex;
+    align-items: flex-end;
+    /* justify-content: flex-start;  */
+     padding-left: 20%;
+}
+.btn-create {
+    background-color: #4CAF50; /* Green */
+    border: none;
+    color: white;
+    text-align: flex-end;
+    text-decoration: none;
+    display: inline-block;
+    font-size: 80%;
+    cursor: pointer;
+    border-radius: 5px;
+    margin-top: 26px;
+    margin-right: 10px;
+}
+
+
+.btn-create a {
+    color: white;
+    text-decoration: none;
+}
+
+.btn-create:hover {
+    background-color: #45a049;
+}
+/* 搜索按钮 */
+.btn-outline-secondary {
+    background-color: #007BFF; /* Blue */
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 5px;
+    cursor: pointer;
+    margin-top: 26px;
+    margin-right: 10px;
+}
+
+.btn-outline-secondary:hover {
+    background-color: #0056b3;
+}
+
+
+.btn-group .btn {
+    font-size: 80%;
+    padding-top: 10px;
+}
+/* 文字样式 */
+.statistics {
+    display: flex;
+    justify-content: space-between;
+    text-align: center;
+    padding-top: 2%;
+
+}
+
+/* 为统计信息中的每个项目添加样式 */
+.statistics p {
+    margin: 0; /* 移除默认的外边距 */
+    font-size: 100%; /* 字体大小 */
+    color: #333; /* 字体颜色 */
+    font-weight: bold; /* 字体加粗 */
+}
+
+/* 为统计数字添加特殊样式 */
+.statistics p span {
+    color: #007bff; /* 蓝色字体 */
+    font-size: 120%; /* 更大的字体大小 */
+}
+
+.scrollable-table-container {
+    overflow-x: scroll; /* 允许水平滚动 */
+    overflow-y: hidden;
+    width: 100%; /* 或者设置一个固定宽度 */
+    height: 100%; /* 设置表格高度 */
+}
+
+table {
+    margin-top: 20px;
+    width: 95%;
+    /* height: 200px; 表格高度设置为200像素 */
+    table-layout: fixed;
+    position: relative;
+    /* border: #ccc 1px solid; */
+    border-collapse: collapse; /* 合并边框，使得表格看起来更整洁 */
+
+ }
+ th, td {
+    border: 1px solid #ddd; /* 设置单元格边框 */
+    white-space: nowrap; /* 禁止换行 */
+    overflow: hidden; /* 内容溢出隐藏 */
+    text-overflow: ellipsis; /* 使用省略号表示溢出内容 */
+  }
+ /* 表头字体小 */
+ .scrollable-table-container th{
+    position: sticky;
+    background-color: #f8f8f9;
+    color:#4f5155;
+    font-family:"Microsoft YaHei", "微软雅黑", "Helvetica Neue", Helvetica, "PingFang SC", "Hiragino Sans GB", Arial, sans-serif;
+    font-size: 0.8vw;
+    text-align: center;
+
+}
+.td3 {
+    position: relative;
+    background-color: #ffffff; 
+    font-size: 0.8vw; 
+    vertical-align: middle;
+    font-family: "Microsoft YaHei", "微软雅黑", "Helvetica Neue", Helvetica, "PingFang SC", "Hiragino Sans GB", Arial, sans-serif;
+    color:#606266; 
+    text-align: center;
+    padding-left: 5%;
+    border-collapse: collapse; /* 合并边框，使得表格看起来更整洁 */
+    /* border: #ccc 1px solid; */
+
+
+}
+.scrollable-table-container th:nth-child(1),
+.scrollable-table-container td:nth-child(1) {
+    position: sticky;
+    left: 0;
+    width: 4vw;
+    min-width: 4vw;
+    /* border: 1px solid #ddd;  */
+ 
+}
+
+.scrollable-table-container th:nth-child(2),
+.scrollable-table-container td:nth-child(2) {
+    position: sticky;
+    left: 4vw;
+    width: 6vw;
+    min-width: 6vw;
+}
+.scrollable-table-container th:nth-child(3),
+.scrollable-table-container td:nth-child(3) {
+    position: sticky;
+    left: 10vw;
+    width: 6vw;
+    min-width: 6vw;
+}
+.scrollable-table-container th:nth-child(4),
+.scrollable-table-container td:nth-child(4) {
+    position: sticky;
+    left: 16vw;
+    width: 13vw;
+    min-width: 13vw;
+}
+.scrollable-table-container th:nth-child(5),
+.scrollable-table-container td:nth-child(5) {
+    position: sticky;
+    left: 29vw;
+    width: 6vw;
+    min-width: 6vw;
+}
+.scrollable-table-container th:nth-child(6),
+.scrollable-table-container td:nth-child(6) {
+    position: sticky;
+    left: 35vw;
+    width: 6vw;
+    min-width: 6vw;
+}
+.scrollable-table-container th:nth-child(7),
+.scrollable-table-container td:nth-child(7) {
+    position: sticky;
+    left: 41vw;
+    width: 4vw;
+    min-width: 4vw;
+}
+.scrollable-table-container td:nth-child(1),
+.scrollable-table-container td:nth-child(2),
+.scrollable-table-container td:nth-child(3),
+.scrollable-table-container td:nth-child(4),
+.scrollable-table-container td:nth-child(5),
+.scrollable-table-container td:nth-child(6),
+.scrollable-table-container td:nth-child(7) {
+    background: #ffffff;
+    border-collapse: collapse; /* 合并边框，使得表格看起来更整洁 */
+}
+.scrollable-table-container th:nth-child(1),
+.scrollable-table-container  th:nth-child(2),
+.scrollable-table-container  th:nth-child(3),
+.scrollable-table-container  th:nth-child(4),
+.scrollable-table-container  th:nth-child(5),
+.scrollable-table-container  th:nth-child(6),
+.scrollable-table-container  th:nth-child(7)
+ {
+    z-index: 2;
+}
+
+
+.tdd{
+
+    word-break: keep-all;
+
+    overflow: hidden;
+    text-overflow: ellipsis;
+     /* 当对象内文本溢出时显示省略标记(...) ；需与overflow:hidden;一起使用。*/
+    /* position: relative; */
+
+}
+.tdd:hover{
+    cursor:pointer;
+}
+
+.tdd:hover::before{
+    content: attr(data-tooltip);
+    position: absolute;
+    /* position: relative; */
+    line-height: 1.25;
+    color: #fff;
+    /* padding: 2px 8px; */
+    top: calc(10.6%); /* 定位悬浮窗，与字体之间的间距 */
+    transform: translateX(0%); /* 垂直居中 */
+    border-radius: 5px; /* 圆角 */
+    border: 1px solid #ddd; /* 边框 */
+    z-index: 100;
+    background-color: rgba(37, 39, 42, .60);
+    white-space:pre-wrap;
+    /* left:20%; */
+    display: block;
+    padding: 5px 10px; /* 可选，添加内边距 */
+
+}
+.tdd:hover::after {
+    content: '';
+    position: absolute;
+    top: calc(8%); /* 箭头位置 */
+    transform: translateX(30%); /* 垂直居中 */
+    border-width: 5px; /* 箭头大小 */
+    border-style: solid;
+    border-color: transparent transparent rgba(37, 39, 42, .60) transparent;
+    z-index: 101; /* 确保箭头在悬浮窗上方 */
+    display: block;
+}
+
+/* styles.css */
+.status-in-progress {
+    color: green;
+    font-weight: bold;
+}
+
+.status-completed {
+    color: black;
+    font-weight: bold;
+}
+
+.status-pending {
+    color: red;
+    font-weight: bold;
+}

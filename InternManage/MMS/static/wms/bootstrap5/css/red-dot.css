@@ -1,0 +1,14 @@
+.nav-link {
+    position: relative; /* 使链接成为定位上下文 */
+    padding-right: 10px; /* 为红点留出空间，根据需要调整 */
+}
+
+.red-dot {
+    position: absolute;
+    top: 10px; /* 紧贴文字的上边 */
+    right: 14px; /* 紧贴文字的右边 */
+    width: 5px; /* 修改红点的宽度 */
+    height: 5px; /* 修改红点的高度 */
+    border-radius: 50%;
+    background-color: red;
+}

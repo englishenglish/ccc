@@ -1,0 +1,348 @@
+<div class="container requirement_add mt-4" id="myModal">
+    <form action="" method="post">
+        <input type="hidden" name="csrfmiddlewaretoken"
+               value="pad45aeJtClIVUM3ia6IwHVvszxe9QQRsZnmmO8xyl0M2t7743WRilcXQXnvi79z">
+        <div class="section">
+            <h2><strong>需求背景</strong></h2>
+            <div>
+                <div class="mb-3">
+                    <label for="id_group" class="form-label">组别:</label>
+
+
+                </div>
+                <div class="mb-3">
+                    <label for="id_mentor" class="form-label">需求方:</label>
+                    <select name="mentor" class="input-field" id="id_mentor">
+                        <option value="1">mxchen3</option>
+                    </select>
+                </div>
+                <div class="mb-3 sta">
+                    <label for="dropdownInput" class="form-label">模块:</label>
+                    <div class="dropdown">
+                        <input type="text" class="input-field" id="dropdownInput">
+                        <div class="dropdown-content" id="myDropdown1" style="display: none;">
+                            <a href="#" data-dropdown="1">语种类</a>
+                            <a href="#" data-dropdown="1">大模型类</a>
+                            <a href="#" data-dropdown="1">常规</a>
+                            <a href="#" data-dropdown="1">寰语</a>
+                            <a href="#" data-dropdown="1">调研类</a>
+                            <a href="#" data-dropdown="1">计算机类</a>
+                        </div>
+                        <div class="dropdown-content" id="myDropdown2" style="left: 149px; display: none;">
+                            <!-- 二级选项将通过 JavaScript 动态添加 -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div>
+                <div class="mb-3">
+                    <label for="id_area" class="form-label">地区:</label>
+                    <select name="area" class="input-field" id="id_area">
+                        <option value="2">上海</option>
+                        <option value="5">北京</option>
+                        <option value="1">合肥</option>
+                        <option value="4">武汉</option>
+                        <option value="3">西安</option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label for="id_demand_priority" class="form-label">需求优先级:</label>
+                    <select name="demand_priority" class="input-field" id="id_demand_priority">
+                        <option value="1" selected>A+</option>
+                        <option value="2">A</option>
+                        <option value="3">B</option>
+                        <option value="4">C</option>
+                        <option value="5">D</option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label for="id_demand_category" class="form-label">需求分类:</label>
+                    <select name="demand_category" class="input-field" id="id_demand_category">
+                        <option value="1">办公协作大模型资源（写作）</option>
+                        <option value="2">识别若无监督资源</option>
+                        <option value="3">识别文本类资源（有监督）</option>
+                        <option value="4">识别语音类资源（有监督）</option>
+                        <option value="5">交互大模型数据</option>
+                        <option value="6">数据处理</option>
+                        <option value="7"> 2D虚拟形象</option>
+                        <option value="8" selected>合成文本类资源</option>
+                        <option value="9">合成音库</option>
+                        <option value="10">评测类产品</option>
+                    </select>
+                </div>
+
+            </div>
+            <div>
+                <div class="mb-3">
+                    &emsp;&emsp;<label for="id_demand_subcategory" class="form-label">需求子分类:</label>
+                    <input type="text" name="demand_subcategory" value="数据标注" class="input-field"
+                           disabled="disabled" id="id_demand_subcategory">&emsp;&emsp;
+                </div>
+                <div class="mb-3">
+                    <label for="id_investment_direction" class="form-label">投入方向:</label>
+                    <select name="investment_direction" class="input-field" id="id_investment_direction">
+                        <option value="1" selected>1-语音</option>
+                        <option value="2">非大模型</option>
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label for="id_isLargeModel" class="form-label">是否大模型:</label>
+                    <select name="isLargeModel" class="input-field" required id="id_isLargeModel">
+                        <option value="" selected>---------</option>
+                        <option value="1">是</option>
+                        <option value="2">否</option>
+                    </select>
+                </div>
+
+            </div>
+            <div>
+
+                <div class="mb-3">
+                    <label for="id_job_content" class="form-label">工作内容:</label>
+                    <textarea name="job_content" class="ivu-input" id="id_job_content">
+    </textarea>
+                </div>
+                <div class="mb-3">
+                    <label for="id_total_task" class="form-label">数据规划总量:</label>
+                    <textarea name="total_task" class="ivu-input" id="id_total_task">
+    </textarea>
+                </div>
+
+                <div class="mb-3">
+                    <label for="id_per_production" class="form-label">人均产量/天:</label>
+                    <textarea name="per_production" class="ivu-input" id="id_per_production">
+    </textarea>
+                </div>
+            </div>
+            <div>
+
+                <div class="mb-3">
+                    <label for="id_data_difficulty" class="form-label">数据难度:</label>
+                    <select name="data_difficulty" class="input-field" id="id_data_difficulty">
+                        <option value="1" selected>困难</option>
+                        <option value="2">简单</option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label for="id_start_time" class="form-label">开始时间:</label>
+                    <input type="date" name="start_time" id="id_start_time" class="input-field">
+                </div>
+                <div class="mb-3">
+                    <label for="id_end_time" class="form-label">结束时间:</label>
+                    <input type="date" name="end_time" id="id_end_time" class="input-field">
+                </div>
+            </div>
+            <div>
+                <div class="mb-3">
+                    <label for="id_system" class="form-label">系统:</label>
+                    <select name="system" class="input-field" required id="id_system">
+                        <option value="" selected>---------</option>
+                        <option value="1">PS</option>
+                        <option value="2">RDG</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+        <div class="section">
+            <h2><strong>需求明细</strong></h2>
+            <div>
+                <div class="mb-3">
+                    <label for="id_expected_major" class="form-label">专业属性:</label>
+                    <select name="expected_major" class="input-field" required id="id_expected_major">
+                        <option value="" selected>---------</option>
+                        <option value="0">通用</option>
+                        <option value="1">中文相关专业</option>
+                        <option value="2">英文专业</option>
+                        <option value="3">多语种专业</option>
+                        <option value="4">方言专业</option>
+                        <option value="5">播音主持专业</option>
+                        <option value="6">计算机专业</option>
+                        <option value="7">语言学专业</option>
+                        <option value="8">新闻传播专业</option>
+                        <option value="9">其他</option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label for="id_major_add" class="form-label">专业属性补充:</label>
+                    <textarea name="major_add" class="ivu-input" id="id_major_add">
+    </textarea>
+                </div>
+                <div class="mb-3">
+                    <label for="id_edu_bg" class="form-label">学历:</label>
+                    <select name="edu_bg" class="input-field" id="id_edu_bg">
+                        <option value="1" selected>专科及以上</option>
+                        <option value="2">本科及以上</option>
+                        <option value="3">研究生及以上</option>
+                    </select>
+                </div>
+            </div>
+
+
+            <div class="Month">
+                <div class="month mb-3">
+                    <label for="id_year_2024_11" class="form-label">需求人数<br>（2024_11）:</label>
+                    <input type="text" name="year_2024_11" value="0" class="input-field " required id="id_year_2024_11">
+                </div>
+                <div class="month mb-3">
+                    <label for="id_year_2024_12" class="form-label">需求人数<br>（2024_12）:</label>
+                    <input type="text" name="year_2024_12" value="0" class="input-field " required id="id_year_2024_12">
+                </div>
+                <div class="month mb-3">
+                    <label for="id_year_2025_1" class="form-label">需求人数<br>（2025_1）:</label>
+                    <input type="text" name="year_2025_1" value="0" class="input-field" required id="id_year_2025_1">
+                </div>
+                <div class="month mb-3">
+                    <label for="id_year_2025_2" class="form-label">需求人数<br>（2025_2）:</label>
+                    <input type="text" name="year_2025_2" value="0" class="input-field " required id="id_year_2025_2">
+                </div>
+                <div class="month mb-3">
+                    <label for="id_year_2025_3" class="form-label">需求人数<br>（2025_3）:</label>
+                    <input type="text" name="year_2025_3" value="0" class="input-field " required id="id_year_2025_3">
+                </div>
+                <div class="month mb-3">
+                    <label for="id_year_2025_4" class="form-label">需求人数<br>（2025_4）:</label>
+                    <input type="text" name="year_2025_4" value="0" class="input-field " required id="id_year_2025_4">
+                </div>
+                <div class="month mb-3">
+                    <label for="id_year_2025_5" class="form-label">需求人数<br>（2025_5）:</label>
+                    <input type="text" name="year_2025_5" value="0" class="input-field " required id="id_year_2025_5">
+                </div>
+                <div class="month mb-3">
+                    <label for="id_year_2025_6" class="form-label">需求人数<br>（2025_6）:</label>
+                    <input type="text" name="year_2025_6" value="0" class="input-field " required id="id_year_2025_6">
+                </div>
+                <div class="month mb-3">
+                    <label for="id_year_2025_7" class="form-label">需求人数<br>（2025_7）:</label>
+                    <input type="text" name="year_2025_7" value="0" class="input-field " required id="id_year_2025_7">
+                </div>
+                <div class="month mb-3">
+                    <label for="id_year_2025_8" class="form-label">需求人数<br>（2025_8）:</label>
+                    <input type="text" name="year_2025_8" value="0" class="input-field " required id="id_year_2025_8">
+                </div>
+                <div class="month mb-3">
+                    <label for="id_year_2025_9" class="form-label">需求人数<br>（2025_9）:</label>
+                    <input type="text" name="year_2025_9" value="0" class="input-field " required id="id_year_2025_9">
+                </div>
+                <div class="month mb-3">
+                    <label for="id_year_2025_10" class="form-label">需求人数<br>（2025_10）:</label>
+                    <input type="text" name="year_2025_10" value="0" class="input-field " required id="id_year_2025_10">
+                </div>
+                <div class="month mb-3">
+                    <label for="id_year_2025_11" class="form-label">需求人数<br>（2025_11）:</label>
+                    <input type="text" name="year_2025_11" value="0" class="input-field" required id="id_year_2025_11">
+                </div>
+                <div class="month mb-3">
+                    <label for="id_year_2025_12" class="form-label">需求人数<br>（2025_12）:</label>
+                    <input type="text" name="year_2025_12" value="0" class="input-field " required id="id_year_2025_12">
+                </div>
+                <div class="month mb-3">
+                    <label for="id_year_2026_1" class="form-label">需求人数<br>（2026_1）:</label>
+                    <input type="text" name="year_2026_1" value="0" class="input-field " required id="id_year_2026_1">
+                </div>
+                <div class="month mb-3">
+                    <label for="id_year_2026_2" class="form-label">需求人数<br>（2026_2）:</label>
+                    <input type="text" name="year_2026_2" value="0" class="input-field " required id="id_year_2026_2">
+                </div>
+                <div class="month mb-3">
+                    <label for="id_year_2026_3" class="form-label">需求人数<br>（2026_3）:</label>
+                    <input type="text" name="year_2026_3" value="0" class="input-field " required id="id_year_2026_3">
+                </div>
+                <div class="month mb-3">
+                    <label for="id_year_2026_4" class="form-label">需求人数<br>（2026_4）:</label>
+                    <input type="text" name="year_2026_4" value="0" class="input-field " required id="id_year_2026_4">
+                </div>
+                <div class="month mb-3">
+                    <label for="id_year_2026_5" class="form-label">需求人数<br>（2026_5）:</label>
+                    <input type="text" name="year_2026_5" value="0" class="input-field " required id="id_year_2026_5">
+                </div>
+                <div class="month mb-3">
+                    <label for="id_year_2026_6" class="form-label">需求人数<br>（2026_6）:</label>
+                    <input type="text" name="year_2026_6" value="0" class="input-field " required id="id_year_2026_6">
+                </div>
+                <div class="month mb-3">
+                    <label for="id_year_2026_7" class="form-label">需求人数<br>（2026_7）:</label>
+                    <input type="text" name="year_2026_7" value="0" class="input-field " required id="id_year_2026_7">
+                </div>
+                <div class="month mb-3">
+                    <label for="id_year_2026_8" class="form-label">需求人数<br>（2026_8）:</label>
+                    <input type="text" name="year_2026_8" value="0" class="input-field " required id="id_year_2026_8">
+                </div>
+                <div class="month mb-3">
+                    <label for="id_year_2026_9" class="form-label">需求人数<br>（2026_9）:</label>
+                    <input type="text" name="year_2026_9" value="0" class="input-field " required id="id_year_2026_9">
+                </div>
+                <div class="month mb-3">
+                    <label for="id_year_2026_10" class="form-label">需求人数<br>（2026_10）:</label>
+                    <input type="text" name="year_2026_10" value="0" class="input-field " required id="id_year_2026_10">
+                </div>
+                <div class="month mb-3">
+                    <label for="id_year_2026_11" class="form-label">需求人数<br>（2026_11）:</label>
+                    <input type="text" name="year_2026_11" value="0" class="input-field " required id="id_year_2026_11">
+                </div>
+                <div class="month mb-3">
+                    <label for="id_year_2026_12" class="form-label">需求人数<br>（2026_12）:</label>
+                    <input type="text" name="year_2026_12" value="0" class="input-field " required id="id_year_2026_12">
+                </div>
+            </div>
+
+            <div>
+                <div class="mb-3">
+                    &emsp;&emsp;&emsp;&emsp;<label for="id_job_responsibilities" class="form-label">岗位职责:</label>
+                    <textarea name="job_responsibilities" class="ivu-input2" id="id_job_responsibilities"
+                              maxlength="200">
+    </textarea>
+                </div>
+            </div>
+            <div>
+                <div class="mb-3">
+                    &emsp;&emsp;&emsp;&emsp;<label for="id_job_requirements" class="form-label">岗位要求:</label>
+                    <textarea name="job_requirements" class="ivu-input2" id="id_job_requirements" maxlength="200">
+    </textarea>
+                </div>
+            </div>
+            <div>
+                <div class="mb-3">
+                    &emsp;&emsp;&emsp;&emsp;<label for="id_salary" class="form-label">福利待遇:</label>
+                    <!--<input type="text" name="salary" class="ivu-input2" maxlength="50" required id="id_salary"> -->
+                    <textarea name="salary" class="ivu-input2" id="id_salary" maxlength="200">    </textarea>
+                </div>
+            </div>
+
+            <div>
+                <div class="mb-3">
+                    <label for="id_isRefresh" class="form-label">状态:</label>
+                    <select name="isRefresh" class="input-field" id="id_isRefresh">
+                        <option value="1" selected>待生效</option>
+                        <option value="2">进行中</option>
+                        <option value="3">已结束</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </form>
+    <div class="modal-footer">
+        <button type="button" class="btn btn-primary submit">确定</button>
+        <!-- <input type="submit" value="确定" class="btn submit" id="submitBtn"> -->
+    </div>
+</div>
+
+<script>
+    // 一级分类和二级分类的对应关系
+    const subcategoriesByCategory = {
+        '语种类': ['日语资源制作', '韩语资源制作'],
+        '大模型类': ['大模型-数据筛选', '大模型-英文高优筛选'],
+        '常规': ['音频与文本分析', '小说对话旁白校验'],
+        '寰语': ['超拟人-情感风格标注（寰语）', '录音师助理（寰语）'],
+        '调研类': ['产品调研', '大模型调研'],
+        '计算机类': ['数据分析', '数据处理', '数据分析', '数据处理', '数据分析', '数据处理']
+    };
+
+</script>
+
+<script src="../static/js/bootstrap.bundle.js"></script>
+<script src="../static/js/intern_add.js"></script>
+<script src="../static/js/requirement_add.js"></script>
+
+</body>
+</html>

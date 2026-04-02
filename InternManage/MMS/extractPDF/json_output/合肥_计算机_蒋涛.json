@@ -1,0 +1,82 @@
+{
+    "contact_token": {
+        "name": "姓名：蒋涛",
+        "gender": "",
+        "id_card": "",
+        "birthday": "22",
+        "experience": "年龄22",
+        "current_place": "",
+        "native_place": "",
+        "phone_number": "",
+        "QQ": "",
+        "email": "",
+        "home_phone_number": ""
+    },
+    "education_token": [
+        {
+            "info": [
+                "专业：信息管理与信息系统",
+                "电子邮箱：",
+                "联系电话：",
+                "教育背景",
+                "2021.09",
+                "-",
+                "2025.06"
+            ],
+            "description": [
+                "主修课程：Python程序设计，网页程序设计，IT项目管理，数据库概论，信息系统分析设计，管理学原理"
+            ],
+            "start_year": "2021",
+            "start_month": "9",
+            "end_year": "2025",
+            "end_month": "6",
+            "still_active": false,
+            "school": "",
+            "degree": "",
+            "major": "",
+            "department": "系",
+            "GPA": "",
+            "courses": [
+                "Python程序设计",
+                "网页程序设计",
+                "IT项目管理",
+                "数据库概论",
+                "信息系统分析设计",
+                "管理学原理"
+            ]
+        }
+    ],
+    "work_token": [],
+    "project_token": [
+        {
+            "info": [
+                "2023.09",
+                "-",
+                "2024.12",
+                "大学生创新创业",
+                "负责人"
+            ],
+            "description": [
+                "项目主题：生成式人工智能场景应用和风险治理研究",
+                "主要职责：负责项目的总体进度，协调队员的工作分配，进行数据分析 "
+            ],
+            "start_year": "2023",
+            "start_month": "9",
+            "end_year": "2024",
+            "end_month": "12",
+            "still_active": false,
+            "project": "",
+            "project_level": "",
+            "institute": "",
+            "location": "",
+            "job_title": "",
+            "skills": []
+        }
+    ],
+    "campus_token": [],
+    "other_token": [
+        "证书奖项\n \n",
+        "英语四级，英语六级\n大学生创新创业校级奖项\n",
+
+    ]
+}

@@ -1,0 +1,1156 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}智能简历解析入档 - MMS{% endblock %}
+
+{% block style %}
+<link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+
+<style>
+    /* ========================================================
+       1. 全局布局与变量
+       ======================================================== */
+    .con1 {
+        max-width: 100% !important;
+        padding: 0 !important;
+        margin-top: 0 !important;
+        text-align: left !important;
+        height: calc(100vh - 60px);
+        display: flex;
+        flex-direction: column;
+        background-color: #F8FAFC;
+    }
+    .resume-app-wrapper { display: flex; flex-direction: column; height: 100%; width: 100%; overflow: hidden; }
+
+    :root {
+        --primary-color: #4F46E5;
+        --primary-hover: #4338CA;
+        --bg-color: #F8FAFC;
+        --card-bg: #FFFFFF;
+        --text-main: #0F172A;
+        --text-secondary: #64748B;
+        --border-color: #E2E8F0;
+        --border-hover: #94A3B8;
+        --success-color: #10B981;
+        --danger-color: #EF4444;
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
+
+    /* ========================================================
+       2. 顶部导航与侧边栏
+       ======================================================== */
+    .app-header { display: flex; justify-content: space-between; align-items: center; padding: 0 20px; height: 60px; background-color: var(--card-bg); border-bottom: 1px solid var(--border-color); box-shadow: 0 1px 3px 0 rgba(0,0,0,0.05); z-index: 10; flex-shrink: 0;}
+    .logo-container { display: flex; align-items: center; gap: 16px; }
+    .logo { font-size: 18px; font-weight: 600; color: var(--primary-color); display: flex; align-items: center; gap: 8px; }
+    .header-actions { display: flex; align-items: center; gap: 12px; }
+
+    .btn { padding: 8px 16px; border-radius: 6px; border: none; font-size: 14px; font-weight: 500; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: all 0.2s; }
+    .btn-primary { background-color: var(--primary-color); color: white; }
+    .btn-primary:hover { background-color: var(--primary-hover); transform: translateY(-1px); }
+    .btn-success { background-color: var(--success-color); color: white; }
+    .btn-success:hover { background-color: #059669; transform: translateY(-1px); }
+    .icon-btn { background: transparent; border: none; font-size: 20px; color: var(--text-secondary); cursor: pointer; padding: 6px; border-radius: 6px; transition: all 0.2s;}
+    .icon-btn:hover { background-color: var(--bg-color); color: var(--text-main); }
+
+    .app-main { display: flex; flex: 1; overflow: hidden; text-align: left; }
+
+    /* 侧边历史记录栏 */
+    .resume-sidebar { width: 260px; flex-shrink: 0; background-color: var(--card-bg); border-right: 1px solid var(--border-color); display: flex; flex-direction: column; z-index: 5; transition: width 0.3s; }
+    .resume-sidebar.collapsed { width: 0; border-right: none; overflow: hidden; }
+    .sidebar-header { padding: 16px 20px; border-bottom: 1px solid var(--border-color); background-color: #FAFAFA; white-space: nowrap;}
+    .resume-list { list-style: none; overflow-y: auto; flex: 1; padding: 0; margin: 0; overflow-x: hidden;}
+    .resume-item { display: flex; align-items: center; gap: 12px; padding: 16px 20px; border-bottom: 1px solid var(--border-color); cursor: pointer; transition: background 0.2s; white-space: nowrap;}
+    .resume-item:hover { background-color: var(--bg-color); }
+    .resume-item.active { background-color: #EEF2FF; border-right: 3px solid var(--primary-color); }
+    .resume-item i { font-size: 24px; color: #E02424; }
+    .resume-item {
+        position: relative;
+        padding-right: 60px; /* 给右侧按钮留出空间 */
+    }
+
+    .history-actions {
+        position: absolute;
+        right: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        display: none; /* 默认隐藏 */
+        gap: 4px;
+        background: var(--bg-color);
+        padding: 4px;
+        border-radius: 6px;
+    }
+
+    .resume-item:hover .history-actions { display: flex; } /* 鼠标悬浮时显示 */
+
+    .history-actions .icon-btn {
+        width: 28px;               /* 按钮宽度 */
+        height: 28px;              /* 按钮高度 */
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        padding: 0;                /* 避免撑大 */
+        font-size: 16px;           /* 图标大小 */
+
+        border-radius: 6px;
+        color: #9CA3AF;
+    }
+
+    .history-actions .edit-btn:hover { color: var(--primary-color); background: #EEF2FF; }
+    .history-actions .delete-btn:hover { color: var(--danger-color); background: #FEF2F2; }
+    .resume-info { display: flex; flex-direction: column; overflow: hidden; }
+    .resume-info .filename { font-size: 14px; font-weight: 500; color: var(--text-main); text-overflow: ellipsis; overflow: hidden;}
+    .resume-info .time { font-size: 12px; color: var(--text-secondary); margin-top: 4px; }
+
+    .workspace { flex: 1; display: flex; min-width: 0; background: var(--bg-color); }
+
+    /* ========================================================
+       3. 左侧工作区 (表单原生样式)
+       ======================================================== */
+    .editor-section { width: 45%; min-width: 450px; padding: 24px; overflow-y: auto; overflow-x: hidden; border-right: 1px solid var(--border-color); background-color: #F8FAFC; position: relative; }
+
+    .section-card {
+        background: var(--card-bg);
+        border-radius: 12px;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+        border: 1px solid var(--border-color);
+        padding: 24px;
+        margin-bottom: 24px;
+        transition: box-shadow 0.3s ease;
+    }
+    .section-card:hover { box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05), 0 4px 6px -4px rgba(0, 0, 0, 0.05); }
+    .section-card h2 {
+        font-size: 16px;
+        color: var(--primary-color);
+        border-bottom: 2px solid #EEF2FF;
+        padding-bottom: 10px;
+        margin-top: 0;
+        margin-bottom: 20px;
+        font-weight: 600;
+    }
+
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+    .form-group { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+    .full-width { grid-column: 1 / -1; width: 100%; }
+
+    .form-group label, .form-label {
+        font-size: 13px; font-weight: 500; color: var(--text-main); margin-bottom: 2px !important;
+    }
+    .form-label .asteriskField { color: var(--danger-color); margin-left: 2px; }
+    .help-text { font-size: 12px; color: var(--text-secondary); margin-left: 8px; font-weight: normal; }
+
+    .form-group input[type="text"],
+    .form-group input[type="date"],
+    .form-group input[type="email"],
+    .form-group input[type="number"],
+    .form-group select,
+    .form-group textarea,
+    .dropdown .input-field {
+        width: 100%; padding: 8px 12px; border: 1px solid var(--border-color); border-radius: 6px;
+        font-size: 13px; color: var(--text-main); background-color: #FFFFFF;
+        transition: all 0.2s ease; box-sizing: border-box;
+    }
+    .form-group textarea { min-height: 120px !important; resize: vertical !important; }
+
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus, .dropdown .input-field:focus {
+        outline: none; border-color: var(--primary-color); box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+    }
+    .form-group input:disabled, .form-group select:disabled, .form-group textarea:disabled {
+        background-color: #F1F5F9; color: #94A3B8; cursor: not-allowed;
+    }
+
+    .file-upload-wrapper {
+        background-color: #F8FAFC; border: 1px dashed #CBD5E1; border-radius: 6px; padding: 12px;
+        font-size: 0 !important; color: transparent !important;
+    }
+    .file-upload-wrapper input[type="checkbox"], .file-upload-wrapper label { display: none !important; }
+    .file-upload-wrapper a {
+        display: inline-block !important; font-size: 13px !important; color: var(--primary-color) !important;
+        background-color: #EEF2FF; padding: 6px 12px; border-radius: 4px; margin-bottom: 8px;
+        text-decoration: none; font-weight: 500; border: 1px solid #C7D2FE;
+    }
+    .file-upload-wrapper a::before { content: "📄 已存简历："; color: var(--text-secondary); font-weight: normal; }
+    .file-upload-wrapper input[type="file"] { display: block; width: 100%; font-size: 13px !important; color: var(--text-main) !important; }
+    .file-upload-wrapper input[type="file"]::file-selector-button {
+        background-color: var(--primary-color); color: white; border: none; border-radius: 4px;
+        padding: 6px 14px; margin-right: 12px; cursor: pointer; font-weight: 500; transition: 0.2s;
+    }
+
+    .requirement-group { display: flex; gap: 8px; align-items: center; }
+    .requirement-group select { flex: 2; }
+    .requirement-group input { flex: 1; min-width: 100px; }
+    .form-group .dropdown { position: relative; width: 100%; }
+
+    /* 高亮动画（AI回填用） */
+    @keyframes highlightField {
+        0% { background-color: #FEF3C7; border-color: #F59E0B; }
+        100% { background-color: #FFFFFF; border-color: var(--border-color); }
+    }
+    .ai-filled { animation: highlightField 2s ease forwards; }
+
+    /* ========================================================
+       4. 右侧：PDF 预览区
+       ======================================================== */
+    .preview-section { flex: 1; display: flex; flex-direction: column; background: #525659; overflow: hidden; }
+    .section-header { padding: 12px 20px; border-bottom: 1px solid #3F4245; display: flex; justify-content: space-between; align-items: center; background: #323639; color: white; }
+    .preview-tools { display: flex; align-items: center; gap: 8px;}
+    .preview-tools .icon-btn { color: #E5E7EB; }
+    .preview-tools .icon-btn:hover { background: rgba(255,255,255,0.1); color: white;}
+    .preview-container { flex: 1; overflow: auto; display: flex; justify-content: center; align-items: flex-start; padding: 24px 40px; }
+    #pdf-render-canvas { box-shadow: 0 10px 25px rgba(0,0,0,0.5); border-radius: 2px; }
+    #preview-placeholder { color: #9CA3AF; display: flex; flex-direction: column; justify-content: center; align-items: center; height: 100%; font-size: 15px;}
+
+    /* 弹窗等组件 */
+    .loading-overlay { position: fixed; inset: 0; background: rgba(255,255,255,0.85); z-index: 9999; display: flex; flex-direction: column; justify-content: center; align-items: center; backdrop-filter: blur(4px); }
+    .loading-overlay.hidden { display: none; }
+    .spinner { width: 40px; height: 40px; border: 3px solid #E2E8F0; border-top-color: var(--primary-color); border-radius: 50%; animation: spin 0.8s linear infinite; margin-bottom: 16px; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .toast-container { position: fixed; top: 24px; right: 24px; z-index: 10000; display: flex; flex-direction: column; gap: 10px; }
+    .toast { padding: 12px 20px; border-radius: 6px; color: white; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); display: flex; align-items: center; gap: 8px; transform: translateX(120%); transition: transform 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55); font-size: 14px;}
+    .toast.show { transform: translateX(0); }
+    .toast.success { background-color: var(--success-color); }
+    .toast.error { background-color: var(--danger-color); }
+    /* --- 极简版级联下拉菜单 --- */
+    .form-group .dropdown {
+        position: relative;
+        width: 100%;
+    }
+
+    .dropdown-content {
+        display: none; /* 默认隐藏，由你的JS控制显示 */
+        position: absolute;
+        top: 100%; /* 紧贴输入框底部 */
+        background: #ffffff;
+        border: 1px solid #CBD5E1;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.1); /* 简单的阴影区分层级 */
+        z-index: 1000;
+        max-height: 250px; /* 🌟核心修复：限制高度 */
+        overflow-y: auto;  /* 🌟核心修复：超出自动显示滚动条 */
+    }
+
+    /* 一级和二级菜单的位置 */
+    #myDropdown1 { left: 0; width: 130px; }
+    #myDropdown2 { left: 130px; min-width: 160px; }
+
+    /* 选项的基础样式 */
+    .dropdown-content a {
+        display: block;
+        padding: 8px 12px;
+        color: #1E293B;
+        text-decoration: none;
+        font-size: 13px;
+    }
+
+    /* 🌟核心修复：鼠标放上去的反馈 */
+    .dropdown-content a:hover {
+        background-color: #F1F5F9;
+    }
+    .preview-container {
+        flex: 1;
+        overflow: auto;
+        display: flex;
+        justify-content: center;   /* 水平居中 */
+        align-items: flex-start;   /* 顶部对齐 */
+        padding: 24px;
+        position: relative;
+    }
+
+    /* ⭐ PDF 外层容器 */
+    #pdf-wrapper {
+        position: relative;   /* ⭐必须有 */
+        margin: 0 auto;
+    }
+
+    /* canvas 样式 */
+    #pdf-render-canvas {
+        display: block;
+        border-radius: 4px;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+    }
+
+    /* ⭐ 文本层 */
+    .textLayer {
+        position: absolute;
+        top: 0;
+        left: 0;
+        pointer-events: auto;
+    }
+
+    .textLayer span {
+        position: absolute;
+        white-space: pre;
+        cursor: text;
+        transform-origin: 0% 0%;
+        line-height: 1;
+
+        color: transparent !important;
+    }
+
+    .textLayer span::selection {
+        background: rgba(0, 102, 255, 0.25);
+        color: transparent;
+    }
+
+    #preview-placeholder {
+        position: absolute;
+        inset: 0;
+
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+
+        color: #9CA3AF;
+        font-size: 14px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="resume-app-wrapper">
+    <div id="global-loading" class="loading-overlay hidden">
+        <div class="spinner"></div>
+        <div class="loading-text" style="color: var(--text-main); font-weight: 500;">AI 正在深度解析并填充表单，请稍候...</div>
+    </div>
+
+    <header class="app-header">
+        <div class="logo-container">
+            <button class="icon-btn" id="btn-toggle-sidebar" title="展开/收起记录">
+                <i class="ri-menu-fold-line" id="toggle-sidebar-icon"></i>
+            </button>
+            <div class="logo">
+                <i class="ri-article-line"></i> 智能简历解析台
+            </div>
+        </div>
+        <div class="header-actions">
+            <input type="file" id="resume-upload" accept=".pdf,.doc,.docx,image/*" hidden>
+
+            <button type="button" class="btn btn-primary" onclick="document.getElementById('resume-upload').click()">
+                <i class="ri-upload-cloud-2-line"></i> 解析新简历
+            </button>
+
+            <button type="button" class="btn btn-success" id="btn-submit-form" onclick="document.getElementById('intern-form').submit()">
+                <i class="ri-save-3-line"></i> 确认添加入档
+            </button>
+        </div>
+    </header>
+
+    <main class="app-main">
+        <aside class="resume-sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <h3 style="margin: 0; font-size: 15px; color: var(--text-main); font-weight: 600;">解析记录</h3>
+            </div>
+            <ul class="resume-list" id="resume-list"></ul>
+        </aside>
+
+        <div class="workspace">
+            <div class="editor-section" id="form-container">
+                <form id="intern-form" action="{% url 'MMS:intern_add' %}" method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+
+                    <div class="section-card">
+                        <h2>基本信息</h2>
+                        <div class="form-grid">
+                            <div class="form-group"><label for="id_name" class="form-label">姓名</label>{{ form.name }}</div>
+                            <div class="form-group"><label for="id_gender" class="form-label">性别</label>{{ form.gender }}</div>
+                            <div class="form-group"><label for="id_source" class="form-label">来源</label>{{ form.source }}</div>
+                            <div class="form-group"><label for="id_stu_home" class="form-label">户籍地</label>{{ form.stu_home }}</div>
+                            <div class="form-group"><label for="id_phone_number" class="form-label">电话</label>{{ form.phone_number }}</div>
+                            <div class="form-group"><label for="id_email" class="form-label">邮箱</label>{{ form.email }}</div>
+                            <div class="form-group">
+                                <label for="id_enter_time" class="form-label">入职时间</label>
+                                {% if form.instance.pk %}
+                                    <input type="date" name="enter_time" value="{{ enter_time }}" required id="id_enter_time">
+                                {% else %}
+                                    {{ form.enter_time }}
+                                {% endif %}
+                            </div>
+                            <div class="form-group">
+                                <label for="id_exit_time" class="form-label">离职时间</label>
+                                {% if form.instance.pk %}
+                                    <input type="date" name="exit_time" value="{{ exit_time }}" required id="id_exit_time">
+                                {% else %}
+                                    {{ form.exit_time }}
+                                {% endif %}
+                            </div>
+                            <div class="form-group"><label for="id_attendance_days" class="form-label">一周出勤天数</label>{{ form.attendance_days }}</div>
+                            <div class="form-group"><label for="id_is_accommodation" class="form-label">是否住宿</label>{{ form.is_accommodation }}</div>
+                        </div>
+                    </div>
+
+                    <div class="section-card">
+                        <h2>教育信息</h2>
+                        <div class="form-grid">
+                            <div class="form-group"><label for="id_school" class="form-label">学校</label>{{ form.school }}</div>
+                            <div class="form-group"><label for="id_major" class="form-label">专业</label>{{ form.major }}</div>
+                            <div class="form-group"><label for="id_edu_bg" class="form-label">学历</label>{{ form.edu_bg }}</div>
+                            <div class="form-group"><label for="id_grade" class="form-label">年级</label>{{ form.grade }}</div>
+                            <div class="form-group"><label for="id_school_area" class="form-label">学校地区</label>{{ form.school_area }}</div>
+                            <div class="form-group">
+                                <label for="id_graduation_time" class="form-label">毕业时间</label>
+                                {% if form.instance.pk %}
+                                    <input type="date" name="graduation_time" value="{{ graduation_time }}" required id="id_graduation_time">
+                                {% else %}
+                                    {{ form.graduation_time }}
+                                {% endif %}
+                            </div>
+                            <div class="form-group full-width">
+                                <label for="id_link" class="form-label">简历文件</label>
+                                <div class="file-upload-wrapper">{{ form.link }}</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="section-card">
+                        <h2>岗位信息</h2>
+                        <div class="form-grid">
+                            <div class="form-group"><label for="id_stu_group" class="form-label">组别</label>{{ form.stu_group }}</div>
+                            <div class="form-group"><label for="id_stu_area" class="form-label">地区</label>{{ form.stu_area }}</div>
+                            <div class="form-group">
+                                <label for="dropdownInput" class="form-label">模块</label>
+                                <div class="dropdown">
+                                    {{ form.station }}
+                                    <div class="dropdown-content" id="myDropdown1">
+                                        {% for key,values in category_module_dic.items %}
+                                            <a href="#" data-dropdown="1">{{ key }}</a>
+                                        {% endfor %}
+                                    </div>
+                                    <div class="dropdown-content" id="myDropdown2">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-group"><label for="id_mentor" class="form-label">导师</label>{{ form.mentor }}</div>
+                            <div class="form-group"><label for="id_system" class="form-label">系统</label>{{ form.system }}</div>
+                            <div class="form-group"><label for="id_number" class="form-label">工号</label>{{ form.number }}</div>
+                            <div class="form-group full-width">
+                                <label for="mentorFilter" class="form-label">需求单</label>
+                                <div class="requirement-group">
+                                    {{ form.requirement }}
+                                    <input type="text" id="mentorFilter" placeholder="输入导师姓名过滤...">
+                                </div>
+                            </div>
+                            <div class="form-group"><label for="id_status" class="form-label">状态</label>{{ form.status }}</div>
+
+                            <div class="form-group full-width">
+                                <label for="id_text_more" class="form-label">备注</label>
+                                {{ form.text_more }}
+                            </div>
+                            <div class="form-group full-width" id="resignRemarkContainer" style="display: none;">
+                                <label for="id_resign_remark" class="form-label" style="color: var(--danger-color);">离职评价 <span class="help-text">(必填，字数要求 ≥ 10)</span></label>
+                                {{ form.resign_remark }}
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" id="hidden-submit" style="display:none;"></button>
+                </form>
+            </div>
+
+            <div class="preview-section">
+                <div class="section-header">
+                    <h4 style="margin: 0; font-size: 14px; font-weight: 500;">原件预览</h4>
+                    <div class="preview-tools">
+                        <button class="icon-btn" id="btn-zoom-out" title="缩小"><i class="ri-zoom-out-line"></i></button>
+                        <span id="zoom-level" style="font-size: 13px; min-width: 45px; text-align: center; display: inline-block;">100%</span>
+                        <button class="icon-btn" id="btn-zoom-in" title="放大"><i class="ri-zoom-in-line"></i></button>
+                        <span style="color: #4B5563; margin: 0 4px;">|</span>
+                        <button class="icon-btn" id="btn-fullscreen" title="全屏"><i class="ri-fullscreen-line"></i></button>
+                    </div>
+                </div>
+                <div class="preview-container" id="preview-container">
+
+                    <div id="pdf-wrapper">
+                        <canvas id="pdf-render-canvas"></canvas>
+                        <div id="text-layer" class="textLayer"></div>
+                    </div>
+
+                    <div id="preview-placeholder">
+                        <i class="ri-inbox-archive-line"></i>
+                        <span>暂无预览，请上传简历</span>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </main>
+    <div id="toast-container" class="toast-container"></div>
+</div>
+{% endblock %}
+
+{% block image %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
+<script>
+// ==================== 1. 原生表单交互与权限逻辑 ====================
+document.addEventListener('DOMContentLoaded', () => {
+    // 1.1 模块下拉框级联逻辑
+    const subcategoriesByCategory = {
+        {% for key,values in category_module_dic.items %}
+            "{{ key }}": [{% for value in values %}"{{ value }}",{% endfor %}],
+        {% endfor %}
+    };
+    const dropdownInput = document.getElementById('dropdownInput') || document.querySelector('.dropdown input');
+    const dropdown1 = document.getElementById('myDropdown1');
+    const dropdown2 = document.getElementById('myDropdown2');
+
+    if (dropdownInput) {
+        updateSubcategories('语种类');
+        dropdownInput.onclick = function () { dropdown1.style.display = 'block'; dropdown2.style.display = 'block'; };
+
+        dropdown1.addEventListener('click', function (event) {
+            event.stopPropagation();
+            if (event.target.tagName === 'A') {
+                event.preventDefault();
+                updateSubcategories(event.target.textContent);
+            }
+        });
+
+        dropdown2.addEventListener('click', function (event) {
+            if (event.target.tagName === 'A') {
+                event.preventDefault();
+                dropdownInput.value = event.target.textContent;
+                dropdown1.style.display = 'none';
+                dropdown2.style.display = 'none';
+                dropdownInput.dispatchEvent(new Event('input', { bubbles: true }));
+            }
+        });
+
+        window.onclick = function (event) {
+            if (!event.target.matches('.input-field') && !event.target.matches('.dropdown input')) {
+                if(dropdown1) dropdown1.style.display = 'none';
+                if(dropdown2) dropdown2.style.display = 'none';
+            }
+        };
+
+        dropdownInput.addEventListener('input', function () {
+            let isValid = false;
+            for (const category in subcategoriesByCategory) {
+                if (subcategoriesByCategory[category].includes(this.value)) { isValid = true; break; }
+            }
+            if (!isValid && this.value !== "") {
+                alert('输入的内容必须为下拉菜单中的选项！'); this.value = "";
+            }
+        });
+    }
+
+    function updateSubcategories(selectedCategory) {
+        const subcategories = subcategoriesByCategory[selectedCategory] || [];
+        if(dropdown2){
+            dropdown2.innerHTML = '';
+            subcategories.forEach(function (subcategory) {
+                const link1 = document.createElement('a');
+                link1.href = '#'; link1.textContent = subcategory;
+                link1.style.cssText = "display:block; padding:8px; color:#333; text-decoration:none;";
+                dropdown2.appendChild(link1);
+            });
+        }
+    }
+
+    // 1.2 离职评价逻辑校验
+    const textArea = document.getElementById('id_resign_remark');
+    const topSubmitBtn = document.getElementById('btn-submit-form');
+    const statusSelect = document.getElementById("id_status");
+    const containerDiv = document.getElementById('resignRemarkContainer');
+
+    function checkResignRemark() {
+        if (!statusSelect || !containerDiv) return;
+        if (statusSelect.value === "11") {
+            containerDiv.style.display = 'block';
+            topSubmitBtn.disabled = (textArea && textArea.value.length < 10);
+        } else {
+            containerDiv.style.display = 'none';
+            topSubmitBtn.disabled = false;
+        }
+    }
+    if (statusSelect) statusSelect.addEventListener("change", checkResignRemark);
+    if (textArea) textArea.addEventListener('input', checkResignRemark);
+    checkResignRemark(); // 初始化检查
+
+    // 1.3 电话与邮箱格式检查
+    const emailInput = document.getElementById("id_email");
+    if(emailInput) {
+        emailInput.addEventListener("blur", function () {
+            if (this.value && !/^[^@]+@[^@]+\.[^@]+$/.test(this.value)) alert("邮箱格式不正确，请重新输入！");
+        });
+    }
+    const phoneInput = document.getElementById("id_phone_number");
+    if(phoneInput) {
+        phoneInput.addEventListener("blur", function () {
+            if (this.value && !/^\d{11}$/.test(this.value)) alert("电话号码格式不正确，请重新输入！");
+        });
+    }
+
+    // 1.4 需求单导师过滤
+    setTimeout(function(){
+        const filterInput = document.getElementById('mentorFilter');
+        const requirementSelect = document.getElementById('{{ form.requirement.id_for_label }}');
+        if (requirementSelect && filterInput) {
+            const originalOptions = Array.from(requirementSelect.options);
+            filterInput.addEventListener('input', function() {
+                const filterText = this.value.trim().toLowerCase();
+                requirementSelect.innerHTML = '';
+                if (filterText) {
+                    originalOptions.forEach(option => {
+                        if (option.text.toLowerCase().includes(filterText)) requirementSelect.appendChild(option);
+                    });
+                    if (requirementSelect.options.length === 0) {
+                        const noMatchOption = document.createElement('option');
+                        noMatchOption.value = ''; noMatchOption.textContent = `无匹配"${filterText}"的需求单`; noMatchOption.disabled = true;
+                        requirementSelect.appendChild(noMatchOption);
+                    }
+                } else {
+                    originalOptions.forEach(option => requirementSelect.appendChild(option));
+                }
+            });
+        }
+    }, 100);
+
+    // 1.5 权限控制 (非超管禁用)
+    {% if not user.is_superuser %}
+        const idsToDisable = ["id_name", "id_edu_bg", "id_gender", "id_source", "id_stu_home", "id_phone_number", "id_email", "id_school", "id_major", "id_text_more", "id_attendance_days", "id_stu_group", "id_stu_area", "dropdownInput", "id_mentor", "id_system", "id_number", "id_grade", "id_school_area", "id_graduation_time", "id_link", "link-clear_id"];
+        idsToDisable.forEach(function (id) {
+            const inputElement = document.getElementById(id);
+            if (inputElement) inputElement.disabled = true;
+        });
+        if(statusSelect){
+            for (let i = 0; i < statusSelect.options.length; i++) {
+                if (statusSelect.options[i].value !== '10' && statusSelect.options[i].value !== '11') {
+                    statusSelect.options[i].hidden = true;
+                }
+            }
+        }
+    {% endif %}
+});
+
+
+// ==================== 2. AI数据映射与原生填充 ====================
+let historyList = [];
+let currentRecordId = null;
+
+function fillFormWithAIData(parsedData) {
+    clearFormFields();
+    if (!parsedData) return;
+    try {
+        // 1. 提取基础数据结构
+        const contact = parsedData.contact_token || {};
+        const edu = (parsedData.education_token && parsedData.education_token.length > 0) ? parsedData.education_token[0] : {};
+
+        // 2. 毕业时间格式化处理 (适配 end_year 和 end_month 转换为 YYYY-MM-DD 供 date 控件使用)
+        let gradTime = '';
+        if (edu.end_year && edu.end_month) {
+            const month = edu.end_month.toString().padStart(2, '0');
+            gradTime = `${edu.end_year}-${month}-30`; // 默认设置为30号，完美兼容标准 date 控件
+        }
+
+        // 3. 户籍地清洗
+        let homePlace = contact.native_place || contact.current_place || '';
+        homePlace = homePlace.replace('籍贯', '').trim();
+
+        // 4. 构建数据映射表
+        const fieldMapping = {
+            'id_name': contact.name || '',
+            'id_phone_number': contact.phone_number || '',
+            'id_email': contact.email || '',
+            'id_gender': contact.gender || '',
+            'id_stu_home': homePlace,
+
+            // 教育信息
+            'id_school': edu.school || '',
+            'id_major': edu.major || '',
+            'id_edu_bg': edu.degree || '',    // 学历，例如："本科", "大专", "硕士"
+            'id_grade': edu.grade || '',      // 年级，例如："大一", "大二"
+            'id_graduation_time': gradTime,   // 日期控件，接受 "YYYY-MM-DD"
+
+            // 经历拼接
+            'id_text_more': buildExperienceText(parsedData)
+        };
+
+        // 5. 遍历填入原生表单并触发高亮动画
+        for (const [id, value] of Object.entries(fieldMapping)) {
+            const el = document.getElementById(id);
+            if (el && value) {
+
+                // 👇 【新增】针对下拉框 (Select) 的智能匹配逻辑
+                if (el.tagName.toLowerCase() === 'select') {
+                    let matched = false;
+                    // 遍历下拉框里的每一个选项
+                    for (let i = 0; i < el.options.length; i++) {
+                        // 模糊匹配：如果选项展示的文字包含 AI 给的值（如下拉是"1-男"，AI给的是"男"）或者值直接相等
+                        if (el.options[i].text.includes(value) || el.options[i].value === value) {
+                            el.value = el.options[i].value; // 赋以真实的 option value
+                            matched = true;
+                            break;
+                        }
+                    }
+                    // 如果没找到匹配项，兜底直接赋值（防有些特殊下拉框）
+                    if (!matched) el.value = value;
+                }
+                // 👇 日期框、文本框等常规输入框的赋值
+                else {
+                    el.value = value;
+                }
+
+                // 重置并触发闪烁高亮动画
+                el.classList.remove('ai-filled');
+                void el.offsetWidth; // 触发浏览器重绘(Reflow)
+                el.classList.add('ai-filled');
+
+                // 文本框高度自适应 (需要带上之前的微延迟)
+                if (el.tagName.toLowerCase() === 'textarea' && typeof autoResizeTextarea === 'function') {
+                    setTimeout(() => {
+                        autoResizeTextarea(el);
+                    }, 50);
+                }
+            }
+        }
+        if (!document.getElementById('id_attendance_days').value) {
+            document.getElementById('id_attendance_days').value = 5;
+        }
+
+        if (!document.getElementById('id_is_accommodation').checked) {
+            document.getElementById('id_is_accommodation').checked = 2;
+        }
+    } catch(e) {
+        console.error("跨域填充数据失败:", e);
+    }
+}
+
+
+
+// 辅助函数：拼接工作/项目经历到备注输入框
+function buildExperienceText(data) {
+    let text = '';
+
+    // 💡 辅助函数 1：统一处理时间和日期的格式 (例如: "2023.09 - 2024.12" 或 "2023.09 - 至今")
+    const formatTime = (item) => {
+        if (item.start_year) {
+            const startMonth = item.start_month ? item.start_month.toString().padStart(2, '0') : '';
+            const endMonth = item.end_month ? item.end_month.toString().padStart(2, '0') : '';
+
+            const start = startMonth ? `${item.start_year}.${startMonth}` : item.start_year;
+            const end = item.end_year ? (endMonth ? `${item.end_year}.${endMonth}` : item.end_year) : '至今';
+
+            return `${start} - ${end}`;
+        }
+        // 兜底：如果没传明确的 year/month，尝试使用 info 数组或 time 字段
+        if (item.info && item.info.length >= 3) return item.info.slice(0, 3).join('');
+        return item.time || '';
+    };
+
+    // 💡 辅助函数 2：统一处理多行描述信息
+    const formatDesc = (desc) => Array.isArray(desc) ? desc.join('') : (desc || '');
+
+    // 1. 工作经历 (使用 company 字段)
+    if (data.work_token && data.work_token.length > 0) {
+        text += "【工作经历】\n";
+        data.work_token.forEach(w => {
+            let time = formatTime(w);
+            let company = w.company || '';
+            let position = w.position || w.job_title || '';
+            let desc = formatDesc(w.description);
+
+            // 智能过滤空值并拼接标题 (比如缺少position时，不会出现 "公司 | " 的丑陋格式)
+            let header = [time, company, position].filter(Boolean).join(' | ');
+            if (header || desc) text += `${header}\n${desc}\n\n`;
+        });
+    }
+
+    // 2. 项目经历 (使用 institute 字段，同时保留项目名称 project/name)
+    if (data.project_token && data.project_token.length > 0) {
+        text += "【项目经历】\n";
+        data.project_token.forEach(p => {
+            let time = formatTime(p);
+            let institute = p.institute || '';
+            let name = p.project || p.name || '';
+            let role = p.role || p.job_title || '';
+            let desc = formatDesc(p.description);
+
+            // 格式：时间 | 机构 | 项目名 | 角色
+            let header = [time, institute, name, role].filter(Boolean).join(' | ');
+            if (header || desc) text += `${header}\n${desc}\n\n`;
+        });
+    }
+
+    // 3. 校园经历 (使用 institute 字段)
+    if (data.campus_token && data.campus_token.length > 0) {
+        text += "【校园经历】\n";
+        data.campus_token.forEach(c => {
+            let time = formatTime(c);
+            let institute = c.institute || '';
+            let role = c.role || c.job_title || '';
+            let desc = formatDesc(c.description);
+
+            // 格式：时间 | 机构(学校) | 角色(职务)
+            let header = [time, institute, role].filter(Boolean).join(' | ');
+            if (header || desc) text += `${header}\n${desc}\n\n`;
+        });
+    }
+
+    // 4. 其他信息 / 证书奖项
+    if (data.other_token && data.other_token.length > 0) {
+        text += "【证书奖项及其他】\n";
+        const otherText = data.other_token
+            .map(item => item.trim())
+            .filter(item => item !== '')
+            .join('');
+        if (otherText) text += `${otherText}\n\n`;
+    }
+
+    // 5. 兜底逻辑
+    if (data.contact_token && data.contact_token.experience && text === '') {
+        text += data.contact_token.experience;
+    }
+
+    // 去除最终文本末尾多余的换行符
+    return text.trim();
+}
+
+
+// ==================== 3. 核心 API 与解析逻辑 ====================
+document.addEventListener('DOMContentLoaded', () => {
+    initHistory();
+    bindCommonEvents();
+});
+
+function initHistory() {
+    const savedHistory = localStorage.getItem('mms_resume_history');
+    if (savedHistory) { historyList = JSON.parse(savedHistory); renderHistoryList(); }
+}
+
+function renderHistoryList() {
+    const listEl = document.getElementById('resume-list');
+    listEl.innerHTML = '';
+    if (historyList.length === 0) {
+        listEl.innerHTML = '<div style="padding: 20px; text-align: center; color: #9CA3AF; font-size: 13px;">暂无解析记录</div>';
+        return;
+    }
+    historyList.forEach(rec => {
+        const li = document.createElement('li');
+        li.className = `resume-item ${rec.id === currentRecordId ? 'active' : ''}`;
+        li.onclick = () => loadRecord(rec.id);
+
+        // 优先使用自定义名称，其次是解析出的名字，最后是文件名
+        const displayName = rec.customName || rec.data?.contact_token?.name || rec.filename;
+
+        li.innerHTML = `
+            <i class="ri-file-pdf-fill icon-pdf" style="font-size: 24px; color: #E02424;"></i>
+            <div class="resume-info" style="width: 130px;">
+                <span class="filename" title="${displayName}">${displayName}</span>
+                <span class="time">${rec.time}</span>
+            </div>
+            <div class="history-actions">
+                <button type="button" class="icon-btn edit-btn" title="修改名称" onclick="renameRecord('${rec.id}', event)">
+                    <i class="ri-edit-line"></i>
+                </button>
+                <button type="button" class="icon-btn delete-btn" title="删除记录" onclick="deleteRecord('${rec.id}', event)">
+                    <i class="ri-delete-bin-line"></i>
+                </button>
+            </div>
+        `;
+        listEl.appendChild(li);
+    });
+}
+
+// 新增：重命名功能
+window.renameRecord = function(id, event) {
+    event.stopPropagation(); // 阻止点击事件冒泡，防止触发记录切换
+    const record = historyList.find(r => r.id === id);
+    if (!record) return;
+
+    const currentName = record.customName || record.data?.contact_token?.name || record.filename;
+    const newName = prompt('请输入新的记录名称：', currentName);
+
+    if (newName && newName.trim() !== '') {
+        record.customName = newName.trim();
+        localStorage.setItem('mms_resume_history', JSON.stringify(historyList));
+        renderHistoryList();
+        showToast('名称修改成功', 'success');
+    }
+};
+
+// 新增：删除功能
+window.deleteRecord = function(id, event) {
+    event.stopPropagation();
+    if (!confirm('确定要删除这条解析记录吗？')) return;
+
+    historyList = historyList.filter(r => r.id !== id);
+    localStorage.setItem('mms_resume_history', JSON.stringify(historyList));
+
+    // 如果删除的正是当前正在预览的简历，清空右侧表单和 PDF
+    if (currentRecordId === id) {
+        currentRecordId = null;
+        clearFormFields(); // 调用你之前写的清空表单函数
+        document.getElementById('pdf-render-canvas').style.display = 'none';
+        document.getElementById('preview-placeholder').style.display = 'flex';
+    }
+
+    renderHistoryList();
+    showToast('记录已删除', 'success');
+};
+
+function loadRecord(id) {
+    const record = historyList.find(r => r.id === id);
+    if (!record) return;
+    currentRecordId = id;
+    renderHistoryList();
+    fillFormWithAIData(record.data); // 回填原生表单
+    if (record.url) renderPDF(record.url);
+}
+
+async function handleUpload(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    showLoading(true);
+
+    const formData = new FormData();
+    formData.append('file', file);
+
+    // 将用户上传的文件同步赋予到真实的表单 input[type="file"] 中
+    const nativeFileInput = document.getElementById('id_link');
+    if (nativeFileInput) {
+        const dt = new DataTransfer();
+        dt.items.add(file);
+        nativeFileInput.files = dt.files;
+    }
+
+    try {
+        const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]')?.value || '';
+        const response = await fetch('/api/resume/parse/', {
+            method: 'POST',
+            headers: { 'X-CSRFToken': csrfToken },
+            body: formData
+        });
+        const result = await response.json();
+
+        if (response.ok && result.status === 'success') {
+            const newRecord = {
+                id: Date.now().toString(), filename: file.name,
+                url: result.resume_file_url, data: result.parsed_data,
+                time: new Date().toLocaleTimeString()
+            };
+            historyList.unshift(newRecord);
+            localStorage.setItem('mms_resume_history', JSON.stringify(historyList));
+            loadRecord(newRecord.id);
+            showToast('简历解析成功，表单已自动填充！', 'success');
+        } else {
+            showToast(result.message || '解析失败', 'error');
+        }
+    } catch (error) { showToast('网络错误，请稍后再试', 'error'); }
+    finally { showLoading(false); e.target.value = ''; }
+}
+
+
+// ==================== 4. UI 交互与 PDF.js 渲染 ====================
+let pdfDoc = null, pageNum = 1, pageRendering = false, pageNumPending = null;
+let canvas = document.getElementById('pdf-render-canvas'), ctx = canvas.getContext('2d');
+let currentScale = 1.0, initialFitScale = 1.0;
+pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.worker.min.js';
+
+function bindCommonEvents() {
+    document.getElementById('resume-upload').addEventListener('change', handleUpload);
+
+    document.getElementById('btn-toggle-sidebar').addEventListener('click', () => {
+        const sidebar = document.getElementById('sidebar');
+        sidebar.classList.toggle('collapsed');
+        setTimeout(() => {
+            if (pdfDoc) {
+                const containerWidth = document.getElementById('preview-container').clientWidth;
+                pdfDoc.getPage(pageNum).then(page => {
+                    initialFitScale = (containerWidth - 80) / page.getViewport({scale: 1}).width;
+                    currentScale = initialFitScale;
+                    renderPage(pageNum);
+                });
+            }
+        }, 300);
+    });
+    document.querySelectorAll('textarea').forEach(textarea => {
+        textarea.addEventListener('input', function() {
+            autoResizeTextarea(this);
+        });
+    });
+    document.getElementById('btn-zoom-in').addEventListener('click', () => { currentScale += 0.2; queueRenderPage(pageNum); });
+    document.getElementById('btn-zoom-out').addEventListener('click', () => { if(currentScale <= 0.4) return; currentScale -= 0.2; queueRenderPage(pageNum); });
+    document.getElementById('btn-fullscreen').addEventListener('click', () => {
+        const preview = document.getElementById('preview-container');
+        if (preview.requestFullscreen) preview.requestFullscreen();
+    });
+
+    document.getElementById('intern-form').addEventListener('input', function(e) {
+        if (!currentRecordId) return;
+        const record = historyList.find(r => r.id === currentRecordId);
+        if (!record) return;
+
+        // 初始化自定义数据存储区
+        if (!record.manualEdits) record.manualEdits = {};
+
+        // 记录用户当前修改的值
+        record.manualEdits[e.target.id] = e.target.value;
+        localStorage.setItem('mms_resume_history', JSON.stringify(historyList));
+    });
+
+    // 痛点 B：解决 disabled 字段导致后端收不到数据的问题
+    document.getElementById('intern-form').addEventListener('submit', function(e) {
+        // 在表单真正发送给后端的前一刻，把所有禁用的字段解禁，确保数据能发出去
+        const disabledInputs = this.querySelectorAll(':disabled');
+        disabledInputs.forEach(input => input.disabled = false);
+
+        // （可选）提交后显示 Loading
+        showLoading(true);
+    });
+}
+
+function renderPDF(url) {
+    document.getElementById('pdf-render-canvas').style.display = 'block';
+    document.getElementById('preview-placeholder').style.display = 'none';
+    pdfjsLib.getDocument(url).promise.then(function(pdfDoc_) {
+        pdfDoc = pdfDoc_; pageNum = 1;
+        pdfDoc.getPage(pageNum).then(function(page) {
+            const containerWidth = document.getElementById('preview-container').clientWidth;
+            initialFitScale = (containerWidth - 60) / page.getViewport({scale: 1}).width;
+            currentScale = initialFitScale;
+            renderPage(pageNum);
+        });
+    });
+}
+
+function renderPage(num) {
+    pageRendering = true;
+
+    pdfDoc.getPage(num).then(function(page) {
+
+        const viewport = page.getViewport({ scale: currentScale });
+
+        // ===== canvas 渲染 =====
+        canvas.height = viewport.height;
+        canvas.width = viewport.width;
+
+        const textLayerDiv = document.getElementById('text-layer');
+        textLayerDiv.innerHTML = ''; // 清空旧内容
+        textLayerDiv.style.height = canvas.height + 'px';
+        textLayerDiv.style.width = canvas.width + 'px';
+
+        page.render({
+            canvasContext: ctx,
+            viewport: viewport
+        }).promise.then(function () {
+            pageRendering = false;
+
+            document.getElementById('zoom-level').innerText =
+                Math.round((currentScale / initialFitScale) * 100) + '%';
+
+            if (pageNumPending !== null) {
+                renderPage(pageNumPending);
+                pageNumPending = null;
+            }
+        });
+
+        // ===== ⭐ 关键：文本层 =====
+        page.getTextContent().then(function(textContent) {
+
+            pdfjsLib.renderTextLayer({
+                textContent: textContent,
+                container: textLayerDiv,
+                viewport: viewport,
+                textDivs: []
+            });
+
+        });
+    });
+}
+function queueRenderPage(num) { if (pageRendering) pageNumPending = num; else renderPage(num); }
+
+function showLoading(show) { document.getElementById('global-loading').classList[show ? 'remove' : 'add']('hidden'); }
+function showToast(message, type = 'success') {
+    const container = document.getElementById('toast-container');
+    const toast = document.createElement('div');
+    toast.className = `toast ${type}`;
+    toast.innerHTML = `<i class="${type === 'success' ? 'ri-checkbox-circle-fill' : 'ri-error-warning-fill'}"></i> ${message}`;
+    container.appendChild(toast);
+    setTimeout(() => toast.classList.add('show'), 10);
+    setTimeout(() => { toast.classList.remove('show'); setTimeout(() => toast.remove(), 300); }, 3000);
+}
+
+// ==================== 新增：清空表单函数 ====================
+function clearFormFields() {
+    const form = document.getElementById('intern-form');
+    if (!form) return;
+
+    // 获取所有的输入控件，但严格排除隐藏域(csrf_token等)和文件上传框(保留刚上传的简历)
+    const inputs = form.querySelectorAll('input:not([type="hidden"]):not([type="file"]):not([type="submit"]), select, textarea');
+
+    inputs.forEach(el => {
+        if (el.type === 'checkbox' || el.type === 'radio') {
+            el.checked = false;
+        } else {
+            el.value = '';
+        }
+        // 移除之前残留的高亮动画类
+        el.classList.remove('ai-filled');
+    });
+
+    // 针对你自定义的特殊级联下拉框单独清空
+    const dropdownInput = document.getElementById('dropdownInput') || document.querySelector('.dropdown input');
+    if (dropdownInput) {
+        dropdownInput.value = '';
+        dropdownInput.classList.remove('ai-filled');
+    }
+}
+
+// ==================== 新增：文本框高度自适应 ====================
+function autoResizeTextarea(el) {
+    if (!el || el.tagName.toLowerCase() !== 'textarea') return;
+
+    // 1. 记录当前页面的滚动位置，防止画面乱跳
+    const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+
+    // 2. 临时关闭该元素的 CSS 动画，防止在计算高度时发生卡顿或残影
+    el.style.transition = 'none';
+
+    // 3. 重新计算并赋予高度
+    el.style.height = 'auto';
+    if (el.scrollHeight > 0) {
+        el.style.height = (el.scrollHeight + 2) + 'px';
+    }
+
+    // 4. 瞬间将滚动条位置恢复原状
+    window.scrollTo(0, scrollTop);
+
+    // 5. 延迟一小会儿，再把动画效果加回去
+    setTimeout(() => {
+        el.style.transition = 'all 0.2s ease';
+    }, 10);
+}
+
+
+function loadRecord(id) {
+    const record = historyList.find(r => r.id === id);
+    if (!record) return;
+    currentRecordId = id;
+    renderHistoryList();
+
+    // 1. 先用 AI 解析的原始数据填充
+    fillFormWithAIData(record.data);
+
+    // 2. 如果用户之前手动修改过字段，把手改的数据覆盖上去
+    if (record.manualEdits) {
+        for (const [inputId, value] of Object.entries(record.manualEdits)) {
+            const el = document.getElementById(inputId);
+            if (el) {
+                el.value = value;
+                // 如果是文本框，顺便撑开高度
+                if (el.tagName.toLowerCase() === 'textarea' && typeof autoResizeTextarea === 'function') {
+                    autoResizeTextarea(el);
+                }
+            }
+        }
+    }
+
+    if (record.url) renderPDF(record.url);
+}
+
+</script>
+{% endblock %}

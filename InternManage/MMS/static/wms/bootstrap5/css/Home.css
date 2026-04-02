@@ -1,0 +1,57 @@
+.navbar {
+    background-color: #3b73af;
+    text-align: right;
+    }
+/* 在你的CSS文件中 */
+.dropdown-menu{
+    background-color: #3b73af;
+}
+.custom-dropdown-menu {
+    background-color: #3b73af; /* 背景颜色 */
+    color: #fdfaf9; /* 字体颜色 */
+}
+
+.custom-dropdown-menu .dropdown-item {
+    color: #fcf9f8; /* 下拉菜单项的字体颜色 */
+}
+
+.custom-dropdown-menu .dropdown-item:hover {
+    background-color: #628fbf; /* 鼠标悬停时的背景颜色 */
+    color: #fdfbfb;  /* 鼠标悬停时的字体颜色 */
+}
+/* 自定义用户名样式 */
+.custom-dropdown-menu .dropdown-toggle span {
+    color: #fdfbfb; /* 设置用户名的颜色 */
+}
+/* 菜单项文字居中 */
+.dropdown-item {
+    display: flex;
+    align-items: center; /* 垂直居中 */
+    justify-content: center; /* 水平居中 */
+    text-align: center; /* 确保文字本身居中 */
+  }
+.btn-login {
+    background-color: #b3b3a4; /* 蓝色背景 */
+    color: white; /* 白色文字 */
+    border: none; /* 无边框 */
+}
+
+/* 为注册按钮定义样式 */
+.btn-register {
+    background-color: #2196F3;
+    color: white; /* 白色文字 */
+    border: none; /* 无边框 */
+}
+/* 表格字体大小 */
+.text-center li {
+    font-size: 20px; /* 设置字体大小为20像素 */
+  }
+
+.table {
+    width: 100%; /* 确保表格占满容器宽度 */
+    text-align: center; /* 设置表格文本居中 */
+    font-size: 20px;
+  }
+.th .td {
+    text-align: center; /* 设置表头和单元格文本居中 */
+  }

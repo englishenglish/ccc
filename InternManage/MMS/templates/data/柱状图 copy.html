@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Home</title>
+<!-- 引入 Bootstrap 样式表 -->
+ <!-- Bootstrap CSS -->
+ <link href="../static/css/bootstrap-grid.css" rel="stylesheet">
+ <link href="../static/css/bootstrap-reboot.css" rel="stylesheet">
+ <link href="../static/css/bootstrap-utilities.css" rel="stylesheet">
+ <link href="../static/css/bootstrap.css" rel="stylesheet">
+ 
+ <!-- Bootstrap RTL CSS -->
+ <link href="../static/css/bootstrap-grid.rtl.css" rel="stylesheet" dir="rtl">
+ <link href="../static/css/bootstrap-reboot.rtl.css" rel="stylesheet" dir="rtl">
+ <link href="../static/css/bootstrap-utilities.rtl.css" rel="stylesheet" dir="rtl">
+ <link href="../static/css/bootstrap.rtl.css" rel="stylesheet" dir="rtl">
+<!-- 引入自定义CSS文件 -->
+<link rel="stylesheet" href="../static/css/Home.css">
+<link rel="stylesheet" href="../static/css/red-dot-style.css">
+<link rel="stylesheet" href="../static/css/Navbar.css">
+</head>
+<body>
+
+
+<!-- 登录前 -->
+<div class="navbar">
+<!-- 加logo   -->
+  <img src="..\static\images\logo.png" alt="logo" class="logo-image">
+  <div class="container d-flex align-items-center justify-content-end">
+    <!-- 红点提示每个页面都要有，做模板时还需要引入red-dot-style.css文件与red-dot.js文件 -->
+    <ul class="nav col-12 col-lg-auto me-lg-auto mb-2 justify-content-end mb-md-0">
+      <li><a href="/" class="nav-link px-4 text-white">首页</a></li>
+      <li><a href="/requirement_list/" class="nav-link px-4 text-white" id="requirement_list">需求中心</a></li>
+      <!-- <li><a href="#" class="nav-link px-4 text-white">笔试</a></li> -->
+      <li><a href="#" class="nav-link px-4 text-white">笔试<span class="red-dot"></span></a></li>
+      <!-- <li><a href="#" class="nav-link px-4 text-white">面试</a></li> -->
+      <li><a href="#" class="nav-link px-4 text-white">面试<span class="red-dot"></span></a></li>
+      <!-- <li><a href="#" class="nav-link px-4 text-white">待入职</a></li> -->
+      <li><a href="#" class="nav-link px-4 text-white">待入职<span class="red-dot"></span></a></li>
+      <li><a href="#" class="nav-link px-4 text-white">在职</a></li>
+      <li><a href="#" class="nav-link px-4 text-white">资源池</a></li>
+      <li><a href="/list_intern/" class="nav-link px-4 text-white" id="list_intern">实习生管理</a></li>
+      <li><a href="/Mentor_Management/" class="nav-link px-4 text-white" id="Mentor_Management">导师管理</a></li>
+    </ul>
+
+
+
+    <!-- 将两个按钮转换为包含 <a> 标签的链接： -->
+      <div id="login-buttons" class="text-end">
+          <a href="#" class="btn btn-login me-2" role="button">登录</a>
+          <a href="#" class="btn btn-register" role="button" >注册</a>
+      </div>
+  </div>
+</div>
+<div class="container mt-5">
+  <!-- echart图容器 -->
+  <div class="chart-container" style="display: flex; flex-direction: column; align-items: center;">
+    <div style="display: flex; margin-bottom: 10px;"> <!-- 第一行 -->
+      <div id="chart1" style="width: 45vw; height: 20vh;"></div>
+      <div id="chart2" style="width: 40vw; height: 30vh; margin-left: 10px;"></div>
+    </div>
+    <div style="display: flex; margin-top: 10px;"> <!-- 第二行 -->
+      <div id="chart3" style="width: 45vw; height: 20vh;"></div>
+      <div id="chart4" style="width: 40vw; height: 30vh; margin-left: 10px;"></div>
+    </div>
+  </div>
+</div>
+  <!-- Bootstrap Bundle JS -->
+  <script src="../static/js/bootstrap.bundle.js"></script>
+  <script src="../static/js/echarts.min.js"></script>
+  <script src="../static/js/pic2.js"></script>
+
+  <!-- 引入自定义JS文件 -->
+<script src="../static/js/red-dot.js"></script>
+<script src="../static/js/navbar.js"></script>
+  <!-- Optional: Bootstrap ESM JS -->
+  <!-- <script src="../js/bootstrap.esm.js"></script> -->
+  
+  <!-- Optional: Bootstrap JS -->
+  <!-- <script src="../js/bootstrap.js"></script> -->
+</body>
+</html>

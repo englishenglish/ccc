@@ -1,0 +1,158 @@
+{% load static %}
+{% load custom_filters %}
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>
+        {% block title %}MMS{% endblock %}
+    </title>
+
+    <link href="{% static 'wms/bootstrap5/css/bootstrap-grid.css' %}" rel="stylesheet">
+    <link href="{% static 'wms/bootstrap5/css/bootstrap-reboot.css' %}" rel="stylesheet">
+    <link href="{% static 'wms/bootstrap5/css/bootstrap-utilities.css' %}" rel="stylesheet">
+    <link href="{% static 'wms/bootstrap5/css/bootstrap.css' %}" rel="stylesheet">
+
+    <link href="{% static 'wms/bootstrap5/css/bootstrap-grid.rtl.css' %}" rel="stylesheet" dir="rtl">
+    <link href="{% static 'wms/bootstrap5/css/bootstrap-reboot.rtl.css' %}" rel="stylesheet" dir="rtl">
+    <link href="{% static 'wms/bootstrap5/css/bootstrap-utilities.rtl.css' %}" rel="stylesheet" dir="rtl">
+    <link href="{% static 'wms/bootstrap5/css/bootstrap.rtl.css' %}" rel="stylesheet" dir="rtl">
+
+    <link rel="stylesheet" href="{% static 'wms/bootstrap5/css/login.css' %}">
+    <link rel="stylesheet" href="{% static 'wms/bootstrap5/css/Navbar2.css' %}">
+    <link rel="stylesheet" href="{% static 'wms/bootstrap5/css/red-dot.css' %}">
+
+    {% block style %}{% endblock %}
+
+    <style>
+        /* 始终保留垂直滚动条占位符，防止页面跳动 */
+        html {
+            overflow-y: scroll;
+        }
+
+        /* 滚动条美化 */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #e2e8f0; /* slate-200 */
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #cbd5e1; /* slate-300 */
+        }
+
+        /* 嵌入模式特定调整 */
+        .embedded-mode {
+            background: transparent; /* 允许背景透明 */
+        }
+
+        .embedded-mode header {
+            border-radius: 0 0 0.5rem 0.5rem; /* 仅在非全屏时圆角 */
+        }
+    </style>
+
+    <script src="{% static 'wms/jquery-3.7.1.min.js' %}"></script>
+    <script src="{% static 'wms/bootstrap5/js/Home.js' %}"></script>
+</head>
+<body>
+
+{% if user.is_authenticated %}
+<div class="navbar" style="background-color: #3b5998; padding: 15px 20px; min-height: 60px;">
+    <div class="container-fluid d-flex align-items-center">
+            <a href="{% url 'MMS:index' %}" class="d-flex align-items-center text-decoration-none">
+               <img src="{% static 'wms/bootstrap5/logo1.png' %}" alt="logo" style="width: 5.84vw; align-items: center;">
+            </a>
+
+            <ul class="nav me-auto mb-2 mb-lg-0"> <li><a href="{% url 'MMS:index' %}" class="nav-link px-3 text-white {% if current_url == '/' %}active{% endif %}">首页</a></li>
+                <li><a href="{% url 'MMS:requirement_list' %}" class="nav-link px-3 text-white {% if current_url|is_substring:'/requirement_list/' %}active{% endif %}">需求中心</a></li>
+                <li>
+                    <a href="{% url 'MMS:interns_written_examination' %}" class="nav-link px-3 text-white {% if current_url|is_substring:'interns_written_examination' %}active{% endif %}">
+                        笔试
+                        {% for intern in user.interns.all %}
+                            {% if intern.status == '1' %}<span class="red-dot"></span>{% endif %}
+                        {% endfor %}
+                    </a>
+                </li>
+                <li>
+                    <a href="{% url 'MMS:interns_interview_examination' %}" class="nav-link px-3 text-white {% if current_url|is_substring:'interns_interview_examination' %}active{% endif %}">
+                        面试
+                        {% for intern in user.interns.all %}
+                            {% if intern.status == '5' %}<span class="red-dot"></span>{% endif %}
+                        {% endfor %}
+                    </a>
+                </li>
+                <li>
+                    <a href="{% url 'MMS:interns_pending_employment' %}" class="nav-link px-3 text-white {% if current_url|is_substring:'interns_pending_employment' %}active{% endif %}">
+                        待入职
+                        {% for intern in user.interns.all %}
+                            {% if intern.status == '8' %}<span class="red-dot"></span>{% endif %}
+                        {% endfor %}
+                    </a>
+                </li>
+                <li><a href="{% url 'MMS:interns_on_job' %}" class="nav-link px-3 text-white {% if current_url|is_substring:'interns_on_job' %}active{% endif %}">在职</a></li>
+                <li><a href="{% url 'MMS:attendance_list'%}" class="nav-link px-3 text-white {% if current_url|is_substring:'attendance_list'%}active{% endif %}">考勤</a></li>
+
+
+
+                {% if user.is_superuser %}
+                    <li><a href="{% url 'MMS:interns_resource_pool' %}" class="nav-link px-3 text-white {% if current_url|is_substring:'interns_resource_pool' %}active{% endif %}">资源池</a></li>
+                    <li><a href="{% url 'MMS:intern_list' %}" class="nav-link px-3 text-white {% if current_url|is_substring:'intern_list' %}active{% endif %}">实习生管理</a></li>
+                    {% if user.is_staff == 1 %}
+                        <li><a href="{% url 'MMS:mentor_list' %}" class="nav-link px-3 text-white {% if current_url|is_substring:'mentor_list' %}active{% endif %}">导师管理</a></li>
+                    {% endif %}
+                    <li><a href="{% url 'MMS:data_screen'%}" class="nav-link px-3 text-white {% if current_url|is_substring:'data_screen'%}active{% endif %}">数据看板</a></li>
+                    <li><a href="{% url 'MMS:agent_chat'%}" class="nav-link px-3 text-white {% if current_url|is_substring:'agent_chat'%}active{% endif %}">智能助手</a></li>
+                    <li><a href="{% url 'MMS:resume_parse'%}" class="nav-link px-3 text-white {% if current_url|is_substring:'resume_parse'%}active{% endif %}">简历</a></li>
+                {% endif %}
+            </ul>
+
+            <div id="user-menu" class="dropdown custom-dropdown-menu">
+                <a href="#" class="d-flex align-items-center link-dark text-decoration-none dropdown-toggle text-white" data-bs-toggle="dropdown" aria-expanded="false">
+                    <img src="{% static 'wms/bootstrap5/1.jpg' %}" alt="用户头像" width="32" height="32" class="rounded-circle border border-white">
+                    <span class="d-none d-lg-inline mx-2">个人中心</span>
+                </a>
+                <ul class="dropdown-menu dropdown-menu-end text-small">
+                    <li><a class="dropdown-item" href="#">用户名：{{ user.username }}</a></li>
+                    <li><a class="dropdown-item" href="#">域账号：{{ user }}</a></li>
+                    <li><a class="dropdown-item" href="{% url 'MMS:mentor_password_edit' %}">修改密码</a></li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li><a class="dropdown-item" href="{% url 'MMS:logout' %}">退出登录</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+{% else %}
+    <div class="navbar">
+        <div class="container d-flex align-items-center justify-content-end">
+            <ul class="nav col-12 col-lg-auto me-lg-auto mb-2 justify-content-end mb-md-0">
+                </ul>
+            <div id="login-buttons" class="text-end">
+                <button type="button" class="btn btn-login me-2">
+                    <a href="{% url 'MMS:login' %}" class="nav-link px-4 text-white">登录</a>
+                </button>
+            </div>
+        </div>
+    </div>
+{% endif %}
+
+<div class="container con1 align-items-center justify-content-end mt-4" style="text-align: center;">
+    {% block content %}
+    {% endblock %}
+</div>
+
+{% block image %}
+{% endblock %}
+
+<script src="{% static 'wms/bootstrap5/js/bootstrap.bundle.js' %}"></script>
+{% block script %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,151 @@
+<!-- manage_work_records.html -->
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Work Record</title>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+</head>
+
+<body>
+<h1>{{ year }}年{{ month }}月考勤记录</h1>
+
+  <table border="1">
+    <thead>
+      <tr>
+        <th>序号</th>
+        <th>部门</th>
+        <th>导师</th>
+        <th>学生姓名</th>
+        <th>状态</th>
+        {% for origin_day in origin_days %}
+          <th>{{ origin_day }}</th>
+        {% endfor %}
+      </tr>
+    </thead>
+    <tbody>
+      {% for intern in interns %}
+        <tr>
+          <td>{{ forloop.counter }}</td>
+          <td>{{ intern.stu_group }}</td>
+          <td>{{ intern.mentor }}</td>
+          <td>{{ intern.name }}</td>
+          <td>{{ intern.get_status_display }}</td>
+           {% for day in days %}
+            <td>
+
+                {% for record in intern.work_records.all %}
+                    <a href="{% url 'MMS:manage_work_records_edit' record.id %}" class="edit-link" style="cursor: pointer;">
+                    {% if record.year == year and record.month == month and record.day == day %}
+                        {% if record.leave_reason1_hours_worked %}
+                                忘记打卡;
+                        {% endif %}
+                        {% if record.leave_reason2_hours_worked %}
+                                加班
+                        {%else %}
+                            -
+                        {% endif %}
+                    {% endif %}
+                    </a>
+                {% endfor %}
+            </td>
+          {% endfor %}
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+
+<div id="record-details" style="margin-top: 20px; display:none;">
+        <form id="updateForm">
+            {% csrf_token %}
+            <input type="hidden" id="id" name="id" >
+            <input type="text" id="leave_reason1_hours_worked" name="leave_reason1_hours_worked" placeholder="Leave Reason 1 Hours Worked">
+            <input type="text" id="leave_reason2_hours_worked" name="leave_reason2_hours_worked" placeholder="Leave Reason 2 Hours Worked">
+            <button type="submit" id="submitBtn">保存</button>
+            <div class="loading" style="display: none;">正在保存...</div>
+        </form>
+</div>
+
+
+
+    <script>
+        $(document).ready(function() {
+            // 绑定点击事件
+            $('.edit-link').on('click', function(e) {
+                e.preventDefault(); // 阻止默认跳转行为
+                // 获取链接的 URL
+                var url = $(this).attr('href');
+                // 发送 AJAX 请求
+                $.ajax({
+                    url: url,
+                    type: 'GET',
+                    success: function(response) {
+                        document.getElementById('record-details').style.display = 'block';
+                        // 将返回的数据显示在页面上
+                        $('#id').val(response.id); 
+                        $('#leave_reason1_hours_worked').val(response.leave_reason1_hours_worked); 
+                        $('#leave_reason2_hours_worked').val(response.leave_reason2_hours_worked); 
+                    },
+                    error: function(xhr, status, error) {
+                        // 处理错误
+                        $('#record-details').html('<p>Error loading record details.</p>');
+                    }
+                });
+            });
+        });
+    </script>
+
+
+    <script>
+        $(document).ready(function() {
+    $('#submitBtn').click(function(e) {
+        e.preventDefault(); 
+ 
+        var id = $('#id').val();
+        var url = '/manage_work_records_edit_reason/' + id;
+ 
+        console.log(url); 
+        var $submitBtn = $('#record-details');
+        var $loading = $('.loading');
+ 
+        $submitBtn.prop('disabled',  true);
+        $loading.show(); 
+ 
+        // 获取CSRF令牌 
+        var csrftoken = $('input[name="csrfmiddlewaretoken"]').val();
+ 
+        $.ajax({
+            url: url,
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': csrftoken 
+            },
+            contentType: 'application/json',
+            data: JSON.stringify({ 
+                leave_reason1_hours_worked: $('#leave_reason1_hours_worked').val(),
+                leave_reason2_hours_worked: $('#leave_reason2_hours_worked').val()
+            }),
+            success: function(response) {
+                if (response.status === 'success') {
+                    alert('记录已成功更新!');
+                    location.reload(); 
+                } else {
+                    alert(response.message); 
+                }
+            },
+            error: function(xhr, status, error) {
+                console.error('AJAX  请求失败:', error);
+                alert('更新失败，请稍后再试!');
+            },
+            complete: function() {
+                $submitBtn.prop('disabled',  false);
+                $loading.hide(); 
+            }
+        });
+    });
+});
+    </script>
+
+</body>
+</html>
